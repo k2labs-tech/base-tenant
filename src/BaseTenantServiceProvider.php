@@ -64,6 +64,7 @@ use Base\Tenant\Livewire\AccountSwitcher;
 use Base\Tenant\Livewire\ActivityLog;
 use Base\Tenant\Livewire\Alerts\Table as AlertsTable;
 use Base\Tenant\Livewire\Auth\ConfirmPassword;
+use Base\Tenant\Livewire\Auth\EmailCodeLogin;
 use Base\Tenant\Livewire\Auth\ForcePasswordChange;
 use Base\Tenant\Livewire\Auth\ForgotPassword;
 use Base\Tenant\Livewire\Auth\Login;
@@ -114,6 +115,7 @@ use Base\Tenant\Models\Role;
 use Base\Tenant\Models\User;
 use Base\Tenant\Models\UserInvite;
 use Base\Tenant\Onboarding\OnboardingManager;
+use Base\Tenant\Passwordless\EmailCodeManager;
 use Base\Tenant\Passwordless\MagicLinkManager;
 use Base\Tenant\Passwordless\PasskeyManager;
 use Base\Tenant\Policies\AccountPolicy;
@@ -382,6 +384,7 @@ class BaseTenantServiceProvider extends ServiceProvider
             SecurityPolicyManager::class,
             UserSessionManager::class,
             MagicLinkManager::class,
+            EmailCodeManager::class,
             PasskeyManager::class,
             FeatureManager::class,
             FileStore::class,
@@ -475,6 +478,7 @@ class BaseTenantServiceProvider extends ServiceProvider
             'base-tenant.auth.register' => Register::class,
             'base-tenant.auth.forgot-password' => ForgotPassword::class,
             'base-tenant.auth.request-magic-link' => RequestMagicLink::class,
+            'base-tenant.auth.email-code-login' => EmailCodeLogin::class,
             'base-tenant.auth.reset-password' => \Base\Tenant\Livewire\Auth\ResetPassword::class,
             'base-tenant.auth.confirm-password' => ConfirmPassword::class,
             'base-tenant.auth.verify-email' => VerifyEmail::class,

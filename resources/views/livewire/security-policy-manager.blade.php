@@ -53,6 +53,106 @@
         </div>
     </div>
 
+    {{-- Reglas de acceso por tipo de usuario, rol o persona --}}
+    <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+        <div class="flex items-start justify-between gap-3 border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
+            <div>
+                <h2 class="text-sm font-semibold text-zinc-900 dark:text-white">
+                    {{ __('base-tenant::security.rules.title') }}
+                </h2>
+                <p class="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
+                    {{ __('base-tenant::security.rules.description') }}
+                </p>
+            </div>
+
+            @if($canUpdate)
+                <flux:button size="sm" variant="ghost" icon="plus" wire:click="addRule">
+                    {{ __('base-tenant::security.rules.add') }}
+                </flux:button>
+            @endif
+        </div>
+
+        <div class="divide-y divide-zinc-200 dark:divide-zinc-800">
+            @forelse($rules as $index => $rule)
+                <div wire:key="security-rule-{{ $index }}" class="grid gap-3 px-4 py-4 sm:grid-cols-2 lg:grid-cols-3">
+                    <flux:select wire:model.live="rules.{{ $index }}.scope" :label="__('base-tenant::security.rules.scope')" :disabled="! $canUpdate">
+                        <flux:select.option value="account">{{ __('base-tenant::security.rules.scopes.account') }}</flux:select.option>
+                        @if($userTypes !== [])
+                            <flux:select.option value="user_type">{{ __('base-tenant::security.rules.scopes.user_type') }}</flux:select.option>
+                        @endif
+                        <flux:select.option value="role">{{ __('base-tenant::security.rules.scopes.role') }}</flux:select.option>
+                        <flux:select.option value="user">{{ __('base-tenant::security.rules.scopes.user') }}</flux:select.option>
+                    </flux:select>
+
+                    <div>
+                        @if($rule['scope'] === 'user_type')
+                            <flux:select wire:model="rules.{{ $index }}.target" :label="__('base-tenant::security.rules.target')" :disabled="! $canUpdate">
+                                <flux:select.option value="">—</flux:select.option>
+                                @foreach($userTypes as $type => $label)
+                                    <flux:select.option :value="$type">{{ __($label) }}</flux:select.option>
+                                @endforeach
+                            </flux:select>
+                        @elseif($rule['scope'] === 'role')
+                            <flux:select wire:model="rules.{{ $index }}.target" :label="__('base-tenant::security.rules.target')" :disabled="! $canUpdate">
+                                <flux:select.option value="">—</flux:select.option>
+                                @foreach($roles as $name => $label)
+                                    <flux:select.option :value="$name">{{ $label }}</flux:select.option>
+                                @endforeach
+                            </flux:select>
+                        @elseif($rule['scope'] === 'user')
+                            <flux:input type="email" wire:model="rules.{{ $index }}.target" :label="__('base-tenant::security.rules.user_email')" :disabled="! $canUpdate" />
+                        @endif
+
+                        @error("rules.{$index}.target")
+                            <p class="mt-1 text-sm text-danger-600 dark:text-danger-400">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <flux:select wire:model="rules.{{ $index }}.login_method" :label="__('base-tenant::security.rules.login_method')" :disabled="! $canUpdate">
+                        <flux:select.option value="">{{ __('base-tenant::security.rules.inherit') }}</flux:select.option>
+                        <flux:select.option value="password">{{ __('base-tenant::security.rules.login_methods.password') }}</flux:select.option>
+                        @if($emailCodesEnabled)
+                            <flux:select.option value="email_code">{{ __('base-tenant::security.rules.login_methods.email_code') }}</flux:select.option>
+                        @endif
+                    </flux:select>
+
+                    <flux:select wire:model="rules.{{ $index }}.second_factor_required" :label="__('base-tenant::security.rules.second_factor')" :disabled="! $canUpdate">
+                        <flux:select.option value="">{{ __('base-tenant::security.rules.inherit') }}</flux:select.option>
+                        <flux:select.option value="1">{{ __('base-tenant::security.rules.required') }}</flux:select.option>
+                        <flux:select.option value="0">{{ __('base-tenant::security.rules.not_required') }}</flux:select.option>
+                    </flux:select>
+
+                    <flux:checkbox.group wire:model="rules.{{ $index }}.allowed_methods" :label="__('base-tenant::security.rules.allowed_methods')" :disabled="! $canUpdate">
+                        <flux:checkbox value="totp" :label="__('base-tenant::security.rules.methods.totp')" />
+                        @if($emailCodesEnabled)
+                            <flux:checkbox value="email_code" :label="__('base-tenant::security.rules.methods.email_code')" />
+                        @endif
+                    </flux:checkbox.group>
+
+                    <flux:input type="number" min="0" wire:model="rules.{{ $index }}.grace_days" :label="__('base-tenant::security.rules.grace_days')" :placeholder="__('base-tenant::security.rules.inherit')" :disabled="! $canUpdate" />
+
+                    <flux:select wire:model="rules.{{ $index }}.skip_email_verification" :label="__('base-tenant::security.rules.skip_email_verification')" :description="__('base-tenant::security.rules.skip_email_verification_hint')" :disabled="! $canUpdate">
+                        <flux:select.option value="">{{ __('base-tenant::security.rules.inherit') }}</flux:select.option>
+                        <flux:select.option value="1">{{ __('base-tenant::security.rules.yes') }}</flux:select.option>
+                        <flux:select.option value="0">{{ __('base-tenant::security.rules.no') }}</flux:select.option>
+                    </flux:select>
+
+                    @if($canUpdate)
+                        <div class="flex items-end justify-end sm:col-span-2 lg:col-span-3">
+                            <flux:button size="sm" variant="ghost" icon="trash" wire:click="removeRule({{ $index }})">
+                                {{ __('base-tenant::security.rules.remove') }}
+                            </flux:button>
+                        </div>
+                    @endif
+                </div>
+            @empty
+                <p class="px-4 py-4 text-sm text-zinc-500 dark:text-zinc-400">
+                    {{ __('base-tenant::security.rules.empty') }}
+                </p>
+            @endforelse
+        </div>
+    </div>
+
     {{-- Dominios de email --}}
     <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
         <div class="border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">

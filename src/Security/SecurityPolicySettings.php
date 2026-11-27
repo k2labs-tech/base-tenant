@@ -61,6 +61,15 @@ class SecurityPolicySettings extends SettingsSchema
     /** Minutes of inactivity before the session is ended. 0 leaves the framework default. */
     public int $sessionTimeoutMinutes = 0;
 
+    /**
+     * Sign-in rules for a slice of the account, as `SecurityRule::toArray()`
+     * rows. Empty means the two-factor fields above are the whole policy,
+     * which is what every account had before rules existed.
+     *
+     * @var array<int, array<string, mixed>>
+     */
+    public array $rules = [];
+
     public function enforcesIp(): bool
     {
         return $this->ipMode === self::IP_ENFORCE && $this->ipAllowlist !== [];

@@ -39,6 +39,58 @@ class and nothing else.
 
 ---
 
+## Sign-in rules per account, user type, role and user
+
+`requireTwoFactor` is the account-wide rule. `SecurityPolicySettings::$rules`
+narrows it: each row is a `SecurityRule` —
+`{scope: account|user_type|role|user, target, login_method: password|email_code,
+second_factor_required, allowed_methods: [totp, email_code], grace_days,
+skip_email_verification}`. Null fields inherit.
+
+```php
+Security::ruleFor($user, $account);        // ResolvedSecurityRule, every field decided
+Security::requiresTwoFactorFor($user, $account);
+Security::rules($account);                 // config defaults + stored, as SecurityRule
+Security::normalizeRules($rows);           // validates; throws InvalidArgumentException
+Security::update($account, ['rules' => [
+    ['scope' => 'user_type', 'target' => 'guest', 'login_method' => 'email_code',
+     'second_factor_required' => false, 'skip_email_verification' => true],
+    ['scope' => 'role', 'target' => 'admin', 'second_factor_required' => true, 'grace_days' => 3],
+]]);
+
+// In the host's service provider:
+Security::resolveUserTypeUsing(fn (User $user, ?Account $account): ?string => ...);
+Security::registerUserTypes(['guest' => 'app.user_types.guest']);  // offered on the screen
+Security::resolveRuleAccountUsing(fn (Account $account): ?Account => $account->parent);
+```
+
+**Resolution is user > role > user type > account,** field by field: the base
+is `requireTwoFactor` / `twoFactorGraceHours`, then the account rule, the user
+type rule, the role rules (the first listed wins among several roles), then
+the user rule. With no rules and no resolvers the result is exactly the old
+behaviour — `SecurityRulesTest` asserts it.
+
+`base-tenant.security.default_rules` gives every account rules to start from.
+A stored rule with the same scope and target replaces a default; it does not
+merge with it.
+
+The account defaults to the one in context, then to the user's own: the
+sign-in screens ask before there is any context. Roles are read in that
+account; the rules themselves come from `resolveRuleAccountUsing()` when the
+host nests accounts.
+
+`twoFactorIsOverdue()`, `twoFactorDeadlineFor()`, `startTwoFactorClockFor()`
+and so `EnforceTwoFactor` all use the resolved rule. Saving changed rules
+stamps `two_factor_required_from` for the users they now cover, never
+re-stamping. A user whose rule accepts `email_code` as a second factor is never
+overdue. Passkeys are not counted as a second factor here.
+
+The screen edits rules in a "Sign-in rules" card: a user rule is typed as an
+email and stored by key, and an address from outside the account is refused.
+Codes by email themselves are in [17](17-passwordless.md).
+
+---
+
 ## The rules that matter
 
 **Every default is the permissive one.** A rule that arrived switched on with

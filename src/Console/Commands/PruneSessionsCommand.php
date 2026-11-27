@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Base\Tenant\Console\Commands;
 
 use Base\Tenant\Console\Concerns\HasDeprecatedAlias;
+use Base\Tenant\Facades\EmailCode;
 use Base\Tenant\Facades\MagicLink;
 use Base\Tenant\Facades\Sessions;
 use Base\Tenant\Support\Module;
@@ -46,6 +47,15 @@ class PruneSessionsCommand extends Command
             $this->components->info(__('base-tenant::passwordless.console.pruned', [
                 'count' => MagicLink::prune($linkDays),
                 'days' => $linkDays,
+            ]));
+        }
+
+        if (EmailCode::enabled()) {
+            $codeDays = (int) config('base-tenant.passwordless.email_codes.retention_days', 7);
+
+            $this->components->info(__('base-tenant::passwordless.console.pruned_codes', [
+                'count' => EmailCode::prune($codeDays),
+                'days' => $codeDays,
             ]));
         }
 

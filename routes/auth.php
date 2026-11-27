@@ -8,6 +8,7 @@ use Base\Tenant\Http\Controllers\Auth\SocialLoginController;
 use Base\Tenant\Http\Controllers\Auth\VerifyEmailController;
 use Base\Tenant\Http\Controllers\InvitationAcceptController;
 use Base\Tenant\Livewire\Auth\ConfirmPassword;
+use Base\Tenant\Livewire\Auth\EmailCodeLogin;
 use Base\Tenant\Livewire\Auth\ForcePasswordChange;
 use Base\Tenant\Livewire\Auth\ForgotPassword;
 use Base\Tenant\Livewire\Auth\Login;
@@ -48,6 +49,11 @@ Route::prefix($prefix)->middleware($middleware)->group(function () {
         if (Module::enabled(Module::PASSWORDLESS)) {
             Route::get('magic-link', RequestMagicLink::class)
                 ->name('base-tenant.magic-link.request');
+
+            // Sign in with a six-digit code by email. Only people whose
+            // security rule says `email_code` are ever sent one.
+            Route::get('login/code', EmailCodeLogin::class)
+                ->name('base-tenant.email-code.login');
 
             // Throttled at the route as well as in the manager: the manager's
             // limit is per address, this one is the blunt ceiling on anybody

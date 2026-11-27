@@ -35,6 +35,33 @@ return [
 
     'console' => [
         'pruned' => 'Deleted :count sign-in links older than :days days.',
+        'pruned_codes' => 'Deleted :count sign-in codes older than :days days.',
+    ],
+
+    'email_code' => [
+        'option' => 'Email me a sign-in code',
+        'title' => 'Sign in with a code',
+        'subtitle' => 'We will email you a six-digit code to sign in.',
+        'send' => 'Email me a code',
+        'sent_body' => 'If that address can sign in with a code, it is on its way. It expires in :minutes minutes.',
+        'code' => 'Code',
+        'verify' => 'Sign in',
+        'resend' => 'Send me another code',
+        'change_email' => 'Change',
+        'invalid' => 'That code is not valid, has expired or has been used too many times. Ask for a new one.',
+        'throttled' => 'Too many codes requested. Try again in :seconds seconds.',
+        'use_code' => 'This account signs in with a code sent by email.',
+        'second_factor_description' => 'We have emailed you a six-digit code. Enter it to continue.',
+        'send_by_email' => 'Email me a code instead',
+        'sent_again' => 'We have sent you a new code.',
+
+        'mail' => [
+            'subject' => ':code is your sign-in code for :app',
+            'greeting' => 'Hello',
+            'line' => 'Use this code to sign in:',
+            'expiry' => 'It expires in :minutes minutes and works once.',
+            'ignore' => 'If you did not ask for this, you can ignore this email — nothing has changed.',
+        ],
     ],
 
 ];

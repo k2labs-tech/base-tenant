@@ -258,6 +258,16 @@ return [
             */
             'retention_days' => (int) env('BASE_TENANT_SESSIONS_RETENTION_DAYS', 30),
         ],
+
+        /*
+        | Sign-in rules every account starts with, beneath the ones it stores.
+        | Each is a `SecurityRule` row: scope (account, user_type, role, user),
+        | target, login_method (password, email_code), second_factor_required,
+        | allowed_methods (totp, email_code), grace_days and
+        | skip_email_verification. Null fields inherit. Empty by default, so
+        | the account's two-factor switch is the whole policy.
+        */
+        'default_rules' => [],
     ],
 
     /*
@@ -290,6 +300,25 @@ return [
             'max_per_hour' => (int) env('BASE_TENANT_MAGIC_LINK_MAX_PER_HOUR', 5),
 
             'retention_days' => (int) env('BASE_TENANT_MAGIC_LINK_RETENTION_DAYS', 7),
+        ],
+
+        /*
+        | Six-digit codes by email. Used to sign in by whoever's security rule
+        | says `email_code`, and as a second factor where a rule allows it.
+        | Nobody is sent one unless a rule asks for it.
+        */
+        'email_codes' => [
+            'enabled' => env('BASE_TENANT_EMAIL_CODES_ENABLED', true),
+            'ttl_minutes' => (int) env('BASE_TENANT_EMAIL_CODE_TTL', 10),
+            'max_attempts' => (int) env('BASE_TENANT_EMAIL_CODE_MAX_ATTEMPTS', 5),
+
+            /* Seconds between two sends to the same address. */
+            'resend_seconds' => (int) env('BASE_TENANT_EMAIL_CODE_RESEND_SECONDS', 60),
+
+            /* Per address, per hour. The per-IP ceiling is four times this. */
+            'max_per_hour' => (int) env('BASE_TENANT_EMAIL_CODE_MAX_PER_HOUR', 5),
+
+            'retention_days' => (int) env('BASE_TENANT_EMAIL_CODE_RETENTION_DAYS', 7),
         ],
 
         'passkeys' => [

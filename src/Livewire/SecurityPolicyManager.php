@@ -4,15 +4,19 @@ declare(strict_types=1);
 
 namespace Base\Tenant\Livewire;
 
+use Base\Tenant\Facades\EmailCode;
 use Base\Tenant\Facades\Security;
 use Base\Tenant\Facades\Tenant;
 use Base\Tenant\Models\Account;
+use Base\Tenant\Models\Role;
 use Base\Tenant\Security\SecurityPolicySettings;
+use Base\Tenant\Security\SecurityRule;
 use Base\Tenant\Support\IpRange;
 use Base\Tenant\Support\Module;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
+use InvalidArgumentException;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -40,6 +44,22 @@ class SecurityPolicyManager extends Component
 
     public int $sessionTimeoutMinutes = 0;
 
+    /**
+     * Sign-in rules as edited: one row per rule. Tri-state fields use '' for
+     * "inherit", and a user rule is typed by email and stored by key.
+     *
+     * @var array<int, array{
+     *     scope: string,
+     *     target: string,
+     *     login_method: string,
+     *     second_factor_required: string,
+     *     allowed_methods: array<int, string>,
+     *     grace_days: string,
+     *     skip_email_verification: string
+     * }>
+     */
+    public array $rules = [];
+
     public function mount(): void
     {
         Module::ensure(Module::SECURITY);
@@ -54,6 +74,7 @@ class SecurityPolicyManager extends Component
         $this->ipMode = $policy->ipMode;
         $this->ipAllowlist = implode("\n", $policy->ipAllowlist);
         $this->sessionTimeoutMinutes = $policy->sessionTimeoutMinutes;
+        $this->rules = array_map(fn (array $rule): array => $this->ruleToRow($rule), $policy->rules);
     }
 
     public function render(): View
@@ -62,7 +83,34 @@ class SecurityPolicyManager extends Component
             'canUpdate' => Auth::user()->hasPermission('security.update'),
             'currentIp' => request()->ip(),
             'membersWithoutTwoFactor' => $this->membersWithoutTwoFactor(),
+            'userTypes' => Security::userTypes(),
+            'roles' => $this->roleOptions(),
+            'emailCodesEnabled' => EmailCode::enabled(),
         ]);
+    }
+
+    public function addRule(): void
+    {
+        abort_unless(Auth::user()->hasPermission('security.update'), 403);
+
+        $this->rules[] = [
+            'scope' => Security::userTypes() !== [] ? SecurityRule::SCOPE_USER_TYPE : SecurityRule::SCOPE_ROLE,
+            'target' => '',
+            'login_method' => '',
+            'second_factor_required' => '',
+            'allowed_methods' => [],
+            'grace_days' => '',
+            'skip_email_verification' => '',
+        ];
+    }
+
+    public function removeRule(int $index): void
+    {
+        abort_unless(Auth::user()->hasPermission('security.update'), 403);
+
+        unset($this->rules[$index]);
+
+        $this->rules = array_values($this->rules);
     }
 
     public function save(): void
@@ -100,7 +148,14 @@ class SecurityPolicyManager extends Component
             return;
         }
 
+        $rules = $this->rulesFromRows();
+
+        if ($rules === null) {
+            return;
+        }
+
         Security::update($this->account(), [
+            'rules' => $rules,
             'requireTwoFactor' => $this->requireTwoFactor,
             'twoFactorGraceHours' => max(0, $this->twoFactorGraceHours),
             'allowedEmailDomains' => $domains,
@@ -144,6 +199,98 @@ class SecurityPolicyManager extends Component
             ->users()
             ->whereNull('two_factor_confirmed_at')
             ->count();
+    }
+
+    /**
+     * Turn the edited rows into rules, or add an error per bad row and return
+     * null. A user rule is typed as an email and must belong to the account.
+     *
+     * @return array<int, array<string, mixed>>|null
+     */
+    protected function rulesFromRows(): ?array
+    {
+        $rules = [];
+        $valid = true;
+
+        foreach ($this->rules as $index => $row) {
+            $target = trim((string) ($row['target'] ?? ''));
+
+            if (($row['scope'] ?? '') === SecurityRule::SCOPE_USER && $target !== '') {
+                $user = $this->account()->users()->where('email', mb_strtolower($target))->first();
+
+                if ($user === null) {
+                    $this->addError("rules.{$index}.target", __('base-tenant::security.rules.errors.unknown_user', ['email' => $target]));
+                    $valid = false;
+
+                    continue;
+                }
+
+                $target = (string) $user->getKey();
+            }
+
+            try {
+                $rules[] = SecurityRule::fromArray([
+                    'scope' => $row['scope'] ?? '',
+                    'target' => $target,
+                    'login_method' => $row['login_method'] ?? '',
+                    'second_factor_required' => $row['second_factor_required'] ?? '',
+                    'allowed_methods' => ($row['allowed_methods'] ?? []) === [] ? null : $row['allowed_methods'],
+                    'grace_days' => $row['grace_days'] ?? '',
+                    'skip_email_verification' => $row['skip_email_verification'] ?? '',
+                ])->toArray();
+            } catch (InvalidArgumentException) {
+                $this->addError("rules.{$index}.target", __('base-tenant::security.rules.errors.invalid'));
+                $valid = false;
+            }
+        }
+
+        return $valid ? $rules : null;
+    }
+
+    /**
+     * @param  array<string, mixed>  $rule
+     * @return array{
+     *     scope: string,
+     *     target: string,
+     *     login_method: string,
+     *     second_factor_required: string,
+     *     allowed_methods: array<int, string>,
+     *     grace_days: string,
+     *     skip_email_verification: string
+     * }
+     */
+    protected function ruleToRow(array $rule): array
+    {
+        $target = (string) ($rule['target'] ?? '');
+
+        if (($rule['scope'] ?? '') === SecurityRule::SCOPE_USER && $target !== '') {
+            $target = (string) ($this->account()->users()->whereKey($target)->value('email') ?? $target);
+        }
+
+        $flag = fn (mixed $value): string => $value === null ? '' : ($value ? '1' : '0');
+
+        return [
+            'scope' => (string) ($rule['scope'] ?? SecurityRule::SCOPE_ROLE),
+            'target' => $target,
+            'login_method' => (string) ($rule['login_method'] ?? ''),
+            'second_factor_required' => $flag($rule['second_factor_required'] ?? null),
+            'allowed_methods' => (array) ($rule['allowed_methods'] ?? []),
+            'grace_days' => isset($rule['grace_days']) ? (string) $rule['grace_days'] : '',
+            'skip_email_verification' => $flag($rule['skip_email_verification'] ?? null),
+        ];
+    }
+
+    /** @return array<string, string> name => label */
+    protected function roleOptions(): array
+    {
+        $roleClass = config('base-tenant.models.role', Role::class);
+
+        return $roleClass::query()
+            ->assignable()
+            ->orderBy('name')
+            ->get()
+            ->mapWithKeys(fn (Role $role): array => [$role->name => $role->label])
+            ->all();
     }
 
     /** @return array<int, string> */

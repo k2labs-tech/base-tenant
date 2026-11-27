@@ -53,7 +53,7 @@
         </div>
     </form>
 
-    @if($passkeysEnabled || $magicLinksEnabled)
+    @if($passkeysEnabled || $magicLinksEnabled || $emailCodesEnabled)
         <flux:separator :text="__('base-tenant::passwordless.or')" />
 
         <div class="space-y-3">
@@ -111,6 +111,12 @@
             @if($magicLinksEnabled)
                 <flux:button variant="ghost" class="w-full" icon="envelope" :href="route('base-tenant.magic-link.request')" wire:navigate>
                     {{ __('base-tenant::passwordless.link_option') }}
+                </flux:button>
+            @endif
+
+            @if($emailCodesEnabled)
+                <flux:button variant="ghost" class="w-full" icon="key" :href="route('base-tenant.email-code.login')" wire:navigate>
+                    {{ __('base-tenant::passwordless.email_code.option') }}
                 </flux:button>
             @endif
         </div>

@@ -84,6 +84,56 @@ can read.
 
 ---
 
+## Codes by email
+
+```php
+use Base\Tenant\Facades\EmailCode;
+
+EmailCode::enabled();                       // passwordless module + email_codes.enabled
+EmailCode::request($email, request());      // sends only if the rule says email_code; silent otherwise
+EmailCode::canSignInWithCode($user);
+EmailCode::send($user, EmailLoginCode::PURPOSE_SECOND_FACTOR, request());
+EmailCode::verify($user, $code, $purpose);  // true once; counts wrong guesses
+EmailCode::tooManyRequests($email, request());
+EmailCode::recordRequest($email, request());
+EmailCode::prune(7);                        // runs inside k2labs-base:prune-sessions
+```
+
+| Route | |
+|---|---|
+| `base-tenant.email-code.login` | `/login/code`. Email, then the six digits. `base-tenant.auth.email-code-login` |
+
+Six digits, stored in `EmailLoginCode` as an HMAC keyed with the app key and
+the user (six digits are a small space; a plain hash would be reversed in a
+moment). Ten minutes of life, five guesses per code, a new code voids the
+previous one, a 60-second resend cooldown and an hourly ceiling per address
+and per IP. Config lives in `base-tenant.passwordless.email_codes`.
+`EmailCodeNotification` is mail only and translated, like the magic link.
+
+**Who gets a code is decided by the security rule, not by the form.**
+`request()` only mails somebody whose resolved rule has
+`login_method = email_code` (see [16](16-security.md)); everybody else gets
+the same "if that address can sign in with a code" sentence and nothing is
+sent. Otherwise the form would be a way around the password of every account.
+The other way round holds too: `LoginForm` refuses a right password from
+somebody whose rule says `email_code`.
+
+**A code proves the mailbox, not the second factor.** A user with TOTP who
+signs in with a code still goes to the challenge, exactly like the magic link.
+
+**As a second factor.** When the resolved rule requires one and its
+`allowed_methods` includes `email_code`, a password sign-in from somebody
+without an authenticator mails a `second_factor` code and the challenge
+(`TwoFactorChallenge`) asks for it. Somebody with TOTP is offered "email me a
+code instead". A login code and a second-factor code are not interchangeable.
+Such a user is never "overdue": the mailbox needs nothing set up.
+
+**`skip_email_verification`.** When the rule says so, a valid code sets
+`email_verified_at`, so a person who signs in with a code never meets a
+separate verification email — and the `verified` middleware lets them in.
+
+---
+
 ## Passkeys
 
 ```php

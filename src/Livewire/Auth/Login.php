@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Base\Tenant\Livewire\Auth;
 
+use Base\Tenant\Facades\EmailCode;
 use Base\Tenant\Facades\MagicLink;
 use Base\Tenant\Facades\Passkey;
 use Base\Tenant\Livewire\Attributes\GuestLayout;
@@ -39,6 +40,7 @@ class Login extends Component
         return view('base-tenant::livewire.auth.login', [
             'magicLinksEnabled' => MagicLink::enabled() && Route::has('base-tenant.magic-link.request'),
             'passkeysEnabled' => Passkey::enabled() && Route::has('base-tenant.passkeys.login'),
+            'emailCodesEnabled' => EmailCode::enabled() && Route::has('base-tenant.email-code.login'),
         ]);
     }
 }

@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Codes by email (`email_code`).** Six digits, stored as a keyed hash,
+  10 minutes, 5 attempts, a new code voids the previous one, resend cooldown
+  and hourly ceiling (`base-tenant.passwordless.email_codes`). Usable as a
+  passwordless sign-in at `base-tenant.email-code.login` (`/login/code`) and
+  as a second factor on the existing challenge. `EmailCode` facade,
+  `EmailLoginCode` model, translatable `EmailCodeNotification`. New
+  migration: `email_login_codes`.
+- **Sign-in rules by scope.** `SecurityPolicySettings::$rules` holds rules
+  `{scope: account|user_type|role|user, login_method, second_factor_required,
+  allowed_methods, grace_days, skip_email_verification}` resolved
+  user > role > user type > account (`Security::ruleFor()`), with
+  installation defaults in `base-tenant.security.default_rules` and host hooks
+  `resolveUserTypeUsing()`, `resolveRuleAccountUsing()` and
+  `registerUserTypes()`. `EnforceTwoFactor` and the two-factor clock use the
+  resolved rule. The security screen edits the rules.
+- `skip_email_verification` per rule: a valid code sets `email_verified_at`.
+
+### Changed
+
+- `LoginForm` refuses a password from somebody whose rule says `email_code`.
+- Without any rule the behaviour is unchanged: `requireTwoFactor` and
+  `twoFactorGraceHours` remain the whole policy.
+
 ### Planned
 - Outbox with deduplication, retries and a visible dead-letter queue
 - API routes with per-account keys, scopes and rate limits

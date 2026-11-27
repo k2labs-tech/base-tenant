@@ -35,6 +35,33 @@ return [
 
     'console' => [
         'pruned' => 'Eliminados :count enlaces de acceso con más de :days días.',
+        'pruned_codes' => 'Eliminados :count códigos de acceso con más de :days días.',
+    ],
+
+    'email_code' => [
+        'option' => 'Enviarme un código de acceso',
+        'title' => 'Entrar con un código',
+        'subtitle' => 'Te enviamos por email un código de seis cifras para entrar.',
+        'send' => 'Enviarme un código',
+        'sent_body' => 'Si esa dirección puede entrar con código, ya va de camino. Caduca en :minutes minutos.',
+        'code' => 'Código',
+        'verify' => 'Entrar',
+        'resend' => 'Enviarme otro código',
+        'change_email' => 'Cambiar',
+        'invalid' => 'El código no es válido, ha caducado o se ha probado demasiadas veces. Pide uno nuevo.',
+        'throttled' => 'Demasiados códigos pedidos. Inténtalo de nuevo en :seconds segundos.',
+        'use_code' => 'Esta cuenta entra con un código enviado por email.',
+        'second_factor_description' => 'Te hemos enviado por email un código de seis cifras. Escríbelo para continuar.',
+        'send_by_email' => 'Enviarme un código por email',
+        'sent_again' => 'Te hemos enviado un código nuevo.',
+
+        'mail' => [
+            'subject' => ':code es tu código de acceso a :app',
+            'greeting' => 'Hola',
+            'line' => 'Usa este código para entrar:',
+            'expiry' => 'Caduca en :minutes minutos y sirve una sola vez.',
+            'ignore' => 'Si no lo has pedido tú, puedes ignorar este correo: no ha cambiado nada.',
+        ],
     ],
 
 ];
