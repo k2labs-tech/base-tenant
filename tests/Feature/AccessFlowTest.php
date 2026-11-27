@@ -205,6 +205,20 @@ test('los códigos de recuperación de Fortify se leen', function () {
     expect($usuario->fresh()->two_factor_recovery_codes)->toBe($codigos);
 });
 
+/**
+ * Las acciones de Fortify escriben el valor ya cifrado en el atributo, no un
+ * array. Rechazarlo rompía activar el doble factor en las aplicaciones que
+ * siguen usando Fortify.
+ */
+test('los códigos que Fortify escribe ya cifrados se guardan tal cual', function () {
+    $codigos = ['abcde-fghij', 'klmno-pqrst'];
+    $usuario = $this->createUser();
+
+    $usuario->forceFill(['two_factor_recovery_codes' => encrypt(json_encode($codigos))])->save();
+
+    expect($usuario->fresh()->two_factor_recovery_codes)->toBe($codigos);
+});
+
 test('gastar un código de Fortify lo invalida y deja el resto cifrado', function () {
     $usuario = $this->createUser();
 

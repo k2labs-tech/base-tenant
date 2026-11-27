@@ -344,9 +344,15 @@ class User extends Authenticatable
     {
         return Attribute::make(
             get: fn (?string $value): ?array => static::decodeRecoveryCodes($value),
-            set: function (?array $codes): ?string {
+            set: function (array|string|null $codes): ?string {
                 if ($codes === null) {
                     return null;
+                }
+
+                // Already serialised: Fortify's own actions write
+                // `encrypt(json_encode($codes))` straight into the attribute.
+                if (is_string($codes)) {
+                    return $codes;
                 }
 
                 $json = json_encode($codes);
