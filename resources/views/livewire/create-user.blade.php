@@ -1,14 +1,14 @@
 <div>
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-            <flux:heading size="xl">{{ __('base-tenant::users.create_new_user') }}</flux:heading>
-            <flux:subheading>{{ __('base-tenant::users.create_user_description') }}</flux:subheading>
-        </div>
-
-        <flux:button :href="route('base-tenant.users.index')" variant="ghost" icon="arrow-left">
-            {{ __('base-tenant::users.back_to_users') }}
-        </flux:button>
-    </div>
+    <x-base-tenant::page.header
+        :title="__('base-tenant::users.create_new_user')"
+        :description="__('base-tenant::users.create_user_description')"
+    >
+        <x-slot:actions>
+            <flux:button :href="route('base-tenant.users.index')" variant="ghost" icon="arrow-left">
+                {{ __('base-tenant::users.back_to_users') }}
+            </flux:button>
+        </x-slot:actions>
+    </x-base-tenant::page.header>
 
     <form wire:submit="saveNewUser" class="mt-10 space-y-10">
         <flux:separator />

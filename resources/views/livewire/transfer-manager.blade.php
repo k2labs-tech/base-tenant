@@ -1,22 +1,10 @@
 <div class="space-y-5" @if($polling) wire:poll.3s @endif>
     @if($heading ?? true)
-        <div class="flex flex-wrap items-start justify-between gap-4">
-            <div class="space-y-1">
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <h1 class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">
-                        {{ __('base-tenant::transfer.title') }}
-                    </h1>
-
-                    <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium tabular-nums text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-                        {{ $summary['total'] }}
-                    </span>
-                </div>
-
-                <p class="text-sm text-zinc-500 dark:text-zinc-400">
-                    {{ __('base-tenant::transfer.description') }}
-                </p>
-            </div>
-        </div>
+        <x-base-tenant::page.header
+            :title="__('base-tenant::transfer.title')"
+            :count="$summary['total']"
+            :description="__('base-tenant::transfer.description')"
+        />
     @endif
 
     @if($summary['running'] > 0 || $summary['failed'] > 0)

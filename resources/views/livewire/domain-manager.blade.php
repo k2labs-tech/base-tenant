@@ -1,13 +1,8 @@
 <div class="space-y-5">
-    <div class="space-y-1">
-        <h1 class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">
-            {{ __('base-tenant::domains.title') }}
-        </h1>
-
-        <p class="text-sm text-zinc-500 dark:text-zinc-400">
-            {{ __('base-tenant::domains.description') }}
-        </p>
-    </div>
+    <x-base-tenant::page.header
+        :title="__('base-tenant::domains.title')"
+        :description="__('base-tenant::domains.description')"
+    />
 
     @if($currentUrl)
         <div class="flex items-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50/60 px-3 py-2 text-sm text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900/40 dark:text-zinc-300">

@@ -1,33 +1,25 @@
 <div class="space-y-5">
     @if($heading ?? true)
-        <div class="flex flex-wrap items-start justify-between gap-4">
-            <div class="space-y-1">
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <h1 class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">
-                        {{ __('base-tenant::files.title') }}
-                    </h1>
+        <x-base-tenant::page.header
+            :title="__('base-tenant::files.title')"
+            :count="$summary['total']"
+            :description="__('base-tenant::files.description')"
+        >
+            {{-- The space used next to the count: two one-gigabyte files and a
+                 thousand one-kilobyte files are the same list and a very
+                 different bill. --}}
+            <x-slot:badges>
+                <flux:badge size="sm" color="zinc">
+                    {{ \Illuminate\Support\Number::fileSize($summary['bytes'], precision: 1) }}
+                </flux:badge>
+            </x-slot:badges>
 
-                    <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium tabular-nums text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-                        {{ $summary['total'] }}
-                    </span>
-
-                    {{-- El total ocupado junto al recuento: dos ficheros de un
-                         giga y mil de un kilo son la misma lista y una factura
-                         muy distinta. --}}
-                    <flux:badge size="sm" color="zinc">
-                        {{ \Illuminate\Support\Number::fileSize($summary['bytes'], precision: 1) }}
-                    </flux:badge>
+            <x-slot:actions>
+                <div class="w-full sm:w-72">
+                    <livewire:base-tenant.files.usage-badge />
                 </div>
-
-                <p class="text-sm text-zinc-500 dark:text-zinc-400">
-                    {{ __('base-tenant::files.description') }}
-                </p>
-            </div>
-
-            <div class="w-full sm:w-72">
-                <livewire:base-tenant.files.usage-badge />
-            </div>
-        </div>
+            </x-slot:actions>
+        </x-base-tenant::page.header>
     @endif
 
     <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">

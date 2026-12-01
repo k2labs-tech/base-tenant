@@ -1,13 +1,8 @@
 <div class="space-y-5">
-    <div class="space-y-1">
-        <h1 class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">
-            {{ __('base-tenant::security.title') }}
-        </h1>
-
-        <p class="text-sm text-zinc-500 dark:text-zinc-400">
-            {{ __('base-tenant::security.description') }}
-        </p>
-    </div>
+    <x-base-tenant::page.header
+        :title="__('base-tenant::security.title')"
+        :description="__('base-tenant::security.description')"
+    />
 
     {{-- Doble factor --}}
     <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">

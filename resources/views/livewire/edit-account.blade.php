@@ -1,20 +1,16 @@
 <div class="space-y-10">
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-            <flux:heading size="xl">
-                @if($isCreateMode)
-                    {{ __('base-tenant::accounts.create_new_account') }}
-                @else
-                    {{ __('base-tenant::accounts.edit_account_title', ['name' => $account->name]) }}
-                @endif
-            </flux:heading>
-            <flux:subheading>{{ __('base-tenant::accounts.edit_account_description') }}</flux:subheading>
-        </div>
-
-        <flux:button :href="route('base-tenant.accounts.index')" variant="ghost" icon="arrow-left">
-            {{ __('base-tenant::accounts.back_to_accounts') }}
-        </flux:button>
-    </div>
+    <x-base-tenant::page.header
+        :title="$isCreateMode
+            ? __('base-tenant::accounts.create_new_account')
+            : __('base-tenant::accounts.edit_account_title', ['name' => $account->name])"
+        :description="__('base-tenant::accounts.edit_account_description')"
+    >
+        <x-slot:actions>
+            <flux:button :href="route('base-tenant.accounts.index')" variant="ghost" icon="arrow-left">
+                {{ __('base-tenant::accounts.back_to_accounts') }}
+            </flux:button>
+        </x-slot:actions>
+    </x-base-tenant::page.header>
 
     <form wire:submit="saveAccount" class="space-y-10">
         <flux:separator />

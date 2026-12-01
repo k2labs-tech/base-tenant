@@ -16,25 +16,13 @@
 
 <div class="space-y-5">
     @if($heading ?? true)
-        <div class="flex flex-wrap items-start justify-between gap-4">
-            <div class="space-y-1">
-                <div class="flex items-center gap-2.5">
-                    <h1 class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">
-                        {{ __('base-tenant::activity.title') }}
-                    </h1>
-
-                    {{-- El recuento son las entradas que alcanza quien mira, sin
-                         filtros: el tamaño del registro es en sí un dato. --}}
-                    <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium tabular-nums text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-                        {{ $summary['total'] }}
-                    </span>
-                </div>
-
-                <p class="text-sm text-zinc-500 dark:text-zinc-400">
-                    {{ __('base-tenant::activity.description_line') }}
-                </p>
-            </div>
-        </div>
+        {{-- The count is every entry the viewer can reach, unfiltered: the
+             size of the log is itself a fact. --}}
+        <x-base-tenant::page.header
+            :title="__('base-tenant::activity.title')"
+            :count="$summary['total']"
+            :description="__('base-tenant::activity.description_line')"
+        />
     @endif
 
     {{-- Aquí no hay tira de contexto a propósito: en un registro todas las

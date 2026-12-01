@@ -1,24 +1,12 @@
 <div class="space-y-5">
     @if($heading ?? true)
-        <div class="flex flex-wrap items-start justify-between gap-4">
-            <div class="space-y-1">
-                <div class="flex items-center gap-2.5">
-                    <h1 class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">
-                        {{ __('base-tenant::invitations.title') }}
-                    </h1>
-
-                    {{-- El recuento cuenta las invitaciones de la cuenta en
-                         cualquier estado, que es justo lo que lista la tabla. --}}
-                    <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium tabular-nums text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-                        {{ $summary['total'] }}
-                    </span>
-                </div>
-
-                <p class="text-sm text-zinc-500 dark:text-zinc-400">
-                    {{ __('base-tenant::invitations.management_description') }}
-                </p>
-            </div>
-        </div>
+        {{-- The count covers the account's invitations in any state, which is
+             exactly what the table lists. --}}
+        <x-base-tenant::page.header
+            :title="__('base-tenant::invitations.title')"
+            :count="$summary['total']"
+            :description="__('base-tenant::invitations.management_description')"
+        />
     @endif
 
     {{-- Una invitación caducada no la ve nadie: ni llegó a usarse ni avisa de

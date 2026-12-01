@@ -31,34 +31,23 @@
 @endphp
 
 <div class="space-y-5">
-    <div class="flex flex-wrap items-start justify-between gap-4">
-        <div class="space-y-1">
-            <div class="flex items-center gap-2.5">
-                <h1 class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">
-                    {{ __('base-tenant::notifications.management_title') }}
-                </h1>
-
-                {{-- El recuento en la cabecera: aquí lo que importa no es cuántas
-                     hay, sino cuántas quedan por leer. --}}
-                <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium tabular-nums text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-                    {{ __('base-tenant::notifications.unread_badge', ['count' => $unreadCount]) }}
-                </span>
-            </div>
-
-            <p class="text-sm text-zinc-500 dark:text-zinc-400">
-                {{ __('base-tenant::notifications.management_description') }}
-            </p>
-        </div>
-
-        {{-- La acción primaria de la pantalla vive en la cabecera, no escondida
-             en la barra de selección: vaciar la bandeja no exige seleccionar
-             nada antes. --}}
+    {{-- The count in the header: what matters here is not how many there
+         are but how many are still unread. --}}
+    <x-base-tenant::page.header
+        :title="__('base-tenant::notifications.management_title')"
+        :count="__('base-tenant::notifications.unread_badge', ['count' => $unreadCount])"
+        :description="__('base-tenant::notifications.management_description')"
+    >
+        {{-- The screen's primary action lives in the header, not hidden in
+             the selection bar: emptying the inbox needs no selection first. --}}
         @if($unreadCount > 0)
-            <flux:button wire:click="markAllAsRead" variant="primary" icon="check">
-                {{ __('base-tenant::notifications.mark_all_as_read') }}
-            </flux:button>
+            <x-slot:actions>
+                <flux:button wire:click="markAllAsRead" variant="primary" icon="check">
+                    {{ __('base-tenant::notifications.mark_all_as_read') }}
+                </flux:button>
+            </x-slot:actions>
         @endif
-    </div>
+    </x-base-tenant::page.header>
 
     <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
         {{-- Barra de herramientas: buscar | filtrar. La misma gramática y el

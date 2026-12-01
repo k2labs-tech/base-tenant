@@ -1,8 +1,8 @@
 <div class="space-y-6">
-    <div>
-        <flux:heading size="xl">{{ __('base-tenant::settings.title') }}</flux:heading>
-        <flux:subheading>{{ __('base-tenant::settings.description') }}</flux:subheading>
-    </div>
+    <x-base-tenant::page.header
+        :title="__('base-tenant::settings.title')"
+        :description="__('base-tenant::settings.description')"
+    />
 
     @if(! $account)
         <div class="rounded-lg border border-dashed border-zinc-300 dark:border-zinc-600 p-8 text-center">

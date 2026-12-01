@@ -1,30 +1,20 @@
 <div class="space-y-5">
     @if($heading ?? true)
-        <div class="flex flex-wrap items-start justify-between gap-4">
-            <div class="space-y-1">
-                <div class="flex items-center gap-2.5">
-                    <h1 class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">
-                        {{ __('base-tenant::accounts.management_title') }}
-                    </h1>
-
-                    {{-- El recuento en la cabecera: cuántas cuentas alcanza
-                         quien mira, no cuántas caben en esta página. --}}
-                    <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium tabular-nums text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-                        {{ $summary['total'] }}
-                    </span>
-                </div>
-
-                <p class="text-sm text-zinc-500 dark:text-zinc-400">
-                    {{ __('base-tenant::accounts.management_description') }}
-                </p>
-            </div>
-
+        {{-- The count in the header: how many accounts the viewer reaches, not
+             how many fit on this page. --}}
+        <x-base-tenant::page.header
+            :title="__('base-tenant::accounts.management_title')"
+            :count="$summary['total']"
+            :description="__('base-tenant::accounts.management_description')"
+        >
             @if($isSystemAdmin)
-                <flux:button :href="route('base-tenant.accounts.create')" variant="primary" icon="plus">
-                    {{ __('base-tenant::accounts.add_new') }}
-                </flux:button>
+                <x-slot:actions>
+                    <flux:button :href="route('base-tenant.accounts.create')" variant="primary" icon="plus">
+                        {{ __('base-tenant::accounts.add_new') }}
+                    </flux:button>
+                </x-slot:actions>
             @endif
-        </div>
+        </x-base-tenant::page.header>
     @endif
 
     {{-- Una cuenta inactiva conserva sus datos pero nadie puede trabajar

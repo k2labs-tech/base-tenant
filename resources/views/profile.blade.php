@@ -1,9 +1,9 @@
 <x-base-tenant::app-layout>
     <div class="space-y-10">
-        <div>
-            <flux:heading size="xl">{{ __('base-tenant::app.profile.title') }}</flux:heading>
-            <flux:subheading>{{ __('base-tenant::app.profile.subtitle') }}</flux:subheading>
-        </div>
+        <x-base-tenant::page.header
+            :title="__('base-tenant::app.profile.title')"
+            :description="__('base-tenant::app.profile.subtitle')"
+        />
 
         <flux:separator />
 

@@ -1,42 +1,34 @@
 <div class="space-y-5">
     @if($heading ?? true)
-        <div class="flex flex-wrap items-start justify-between gap-4">
-            <div class="space-y-1">
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <h1 class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">
-                        {{ __('base-tenant::features.title') }}
-                    </h1>
-
-                    {{-- El recuento es el catálogo entero de la cuenta, no lo
-                         que dejan ver los filtros. --}}
-                    <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium tabular-nums text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-                        {{ $summary['total'] }}
-                    </span>
-
-                    {{-- El plan es la línea base de todo lo que hay debajo, así
-                         que se lee junto al título y no perdido en la barra. --}}
-                    @if($planName)
-                        <flux:badge size="sm" color="blue">
-                            {{ __('base-tenant::features.current_plan') }}: {{ $planName }}
-                        </flux:badge>
-                    @endif
-                </div>
-
-                <p class="text-sm text-zinc-500 dark:text-zinc-400">
-                    {{ __('base-tenant::features.description') }}
-                </p>
-            </div>
+        {{-- The count is the account's whole catalogue, not what the filters
+             let through. --}}
+        <x-base-tenant::page.header
+            :title="__('base-tenant::features.title')"
+            :count="$summary['total']"
+            :description="__('base-tenant::features.description')"
+        >
+            {{-- The plan is the baseline for everything below, so it reads next
+                 to the title rather than lost in the toolbar. --}}
+            @if($planName)
+                <x-slot:badges>
+                    <flux:badge size="sm" color="blue">
+                        {{ __('base-tenant::features.current_plan') }}: {{ $planName }}
+                    </flux:badge>
+                </x-slot:badges>
+            @endif
 
             @if($accounts->isNotEmpty())
-                <div class="w-full sm:w-64">
-                    <flux:select wire:change="selectAccount($event.target.value)" size="sm" :label:sr-only="__('base-tenant::features.account')">
-                        @foreach($accounts as $option)
-                            <flux:select.option value="{{ $option->id }}" :selected="$option->id === $accountId">{{ $option->name }}</flux:select.option>
-                        @endforeach
-                    </flux:select>
-                </div>
+                <x-slot:actions>
+                    <div class="w-full sm:w-64">
+                        <flux:select wire:change="selectAccount($event.target.value)" size="sm" :label:sr-only="__('base-tenant::features.account')">
+                            @foreach($accounts as $option)
+                                <flux:select.option value="{{ $option->id }}" :selected="$option->id === $accountId">{{ $option->name }}</flux:select.option>
+                            @endforeach
+                        </flux:select>
+                    </div>
+                </x-slot:actions>
             @endif
-        </div>
+        </x-base-tenant::page.header>
     @endif
 
     @if(! $account)
