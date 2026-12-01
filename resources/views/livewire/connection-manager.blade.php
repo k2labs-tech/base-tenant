@@ -16,8 +16,8 @@
         </div>
     @endif
 
-    <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-        <div class="flex flex-wrap items-center gap-2 border-b border-zinc-200 bg-zinc-50/60 px-3 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/40">
+    <x-base-tenant::panel :padded="false">
+        <x-slot:toolbar>
             <div class="min-w-56 flex-1">
                 <flux:input
                     wire:model.live.debounce.300ms="search"
@@ -30,7 +30,7 @@
                 />
             </div>
 
-            <div class="h-5 w-px bg-zinc-200 dark:bg-zinc-700"></div>
+            <x-base-tenant::panel.divider />
 
             <flux:dropdown>
                 <flux:button size="sm" icon="funnel" icon:trailing="chevron-down">
@@ -55,13 +55,13 @@
                 </flux:menu>
             </flux:dropdown>
 
-            <div class="h-5 w-px bg-zinc-200 dark:bg-zinc-700"></div>
+            <x-base-tenant::panel.divider />
 
             <flux:button.group>
                 <flux:button size="sm" icon="bars-3" :variant="$density === 'comfortable' ? 'filled' : 'ghost'" wire:click="$set('density', 'comfortable')" :aria-label="__('base-tenant::common.density_comfortable')" />
                 <flux:button size="sm" icon="bars-4" :variant="$density === 'compact' ? 'filled' : 'ghost'" wire:click="$set('density', 'compact')" :aria-label="__('base-tenant::common.density_compact')" />
             </flux:button.group>
-        </div>
+        </x-slot:toolbar>
 
         @if($hasActiveFilters)
             <div class="flex flex-wrap items-center gap-2 border-b border-zinc-200 px-3 py-2 dark:border-zinc-800">
@@ -229,7 +229,7 @@
                 </table>
             </div>
         @endif
-    </div>
+    </x-base-tenant::panel>
 
     <flux:modal wire:model="showDeleteModal" name="confirm-connection-removal" class="min-w-[22rem]">
         @php($aEliminar = $this->deleting())

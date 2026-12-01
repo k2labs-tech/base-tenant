@@ -29,10 +29,10 @@
         </div>
     @endif
 
-    <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+    <x-base-tenant::panel :padded="false">
         {{-- Barra de herramientas: buscar | filtrar | ver, en ese orden y con
              las tres zonas separadas, igual que en el resto de pantallas. --}}
-        <div class="flex flex-wrap items-center gap-2 border-b border-zinc-200 bg-zinc-50/60 px-3 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/40">
+        <x-slot:toolbar>
             <div class="min-w-56 flex-1">
                 <flux:input
                     wire:model.live.debounce.300ms="search"
@@ -45,7 +45,7 @@
                 />
             </div>
 
-            <div class="h-5 w-px bg-zinc-200 dark:bg-zinc-700"></div>
+            <x-base-tenant::panel.divider />
 
             <flux:dropdown>
                 <flux:button size="sm" icon="funnel" icon:trailing="chevron-down">
@@ -69,7 +69,7 @@
                 </flux:menu>
             </flux:dropdown>
 
-            <div class="h-5 w-px bg-zinc-200 dark:bg-zinc-700"></div>
+            <x-base-tenant::panel.divider />
 
             {{-- Densidad sí; tamaño de página no. Las métricas las declara la
                  configuración, no crecen con el uso y esta pantalla no pagina:
@@ -90,7 +90,7 @@
                     :aria-label="__('base-tenant::common.density_compact')"
                 />
             </flux:button.group>
-        </div>
+        </x-slot:toolbar>
 
         @if($hasActiveFilters)
             @php
@@ -289,11 +289,13 @@
             {{-- Sin paginación porque no hay páginas: las métricas las declara
                  la configuración y caben enteras. El recuento sí, en el mismo
                  sitio que en el resto de pantallas. --}}
-            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 bg-zinc-50/60 px-4 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/40">
-                <p class="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
-                    {{ trans_choice('base-tenant::metering.count_summary', $metrics->count(), ['count' => $metrics->count()]) }}
-                </p>
-            </div>
+            <x-slot:footer>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <p class="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+                        {{ trans_choice('base-tenant::metering.count_summary', $metrics->count(), ['count' => $metrics->count()]) }}
+                    </p>
+                </div>
+            </x-slot:footer>
         @endif
-    </div>
+    </x-base-tenant::panel>
 </div>

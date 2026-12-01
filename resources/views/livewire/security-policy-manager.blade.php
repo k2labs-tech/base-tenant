@@ -5,17 +5,11 @@
     />
 
     {{-- Doble factor --}}
-    <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-        <div class="border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
-            <h2 class="text-sm font-semibold text-zinc-900 dark:text-white">
-                {{ __('base-tenant::security.two_factor.title') }}
-            </h2>
-            <p class="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
-                {{ __('base-tenant::security.two_factor.description') }}
-            </p>
-        </div>
-
-        <div class="space-y-4 px-4 py-4">
+    <x-base-tenant::panel
+        :heading="__('base-tenant::security.two_factor.title')"
+        :description="__('base-tenant::security.two_factor.description')"
+    >
+        <div class="space-y-4">
             <flux:switch
                 wire:model.live="requireTwoFactor"
                 :label="__('base-tenant::security.two_factor.require')"
@@ -46,20 +40,14 @@
                 @endif
             @endif
         </div>
-    </div>
+    </x-base-tenant::panel>
 
     {{-- Dominios de email --}}
-    <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-        <div class="border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
-            <h2 class="text-sm font-semibold text-zinc-900 dark:text-white">
-                {{ __('base-tenant::security.email_domains.title') }}
-            </h2>
-            <p class="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
-                {{ __('base-tenant::security.email_domains.description') }}
-            </p>
-        </div>
-
-        <div class="space-y-2 px-4 py-4">
+    <x-base-tenant::panel
+        :heading="__('base-tenant::security.email_domains.title')"
+        :description="__('base-tenant::security.email_domains.description')"
+    >
+        <div class="space-y-2">
             <flux:textarea
                 wire:model="allowedEmailDomains"
                 rows="3"
@@ -73,20 +61,14 @@
                 <p class="text-sm text-danger-600 dark:text-danger-400">{{ $message }}</p>
             @enderror
         </div>
-    </div>
+    </x-base-tenant::panel>
 
     {{-- Lista blanca de IP --}}
-    <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-        <div class="border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
-            <h2 class="text-sm font-semibold text-zinc-900 dark:text-white">
-                {{ __('base-tenant::security.ip.title') }}
-            </h2>
-            <p class="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
-                {{ __('base-tenant::security.ip.description') }}
-            </p>
-        </div>
-
-        <div class="space-y-4 px-4 py-4">
+    <x-base-tenant::panel
+        :heading="__('base-tenant::security.ip.title')"
+        :description="__('base-tenant::security.ip.description')"
+    >
+        <div class="space-y-4">
             <flux:radio.group wire:model.live="ipMode" :label="__('base-tenant::security.ip.mode')" :disabled="! $canUpdate">
                 <flux:radio value="off" :label="__('base-tenant::security.ip.modes.off')" :description="__('base-tenant::security.ip.modes.off_hint')" />
                 <flux:radio value="warn" :label="__('base-tenant::security.ip.modes.warn')" :description="__('base-tenant::security.ip.modes.warn_hint')" />
@@ -119,20 +101,14 @@
                 </div>
             @endif
         </div>
-    </div>
+    </x-base-tenant::panel>
 
     {{-- Sesión --}}
-    <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-        <div class="border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
-            <h2 class="text-sm font-semibold text-zinc-900 dark:text-white">
-                {{ __('base-tenant::security.session.title') }}
-            </h2>
-            <p class="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
-                {{ __('base-tenant::security.session.description') }}
-            </p>
-        </div>
-
-        <div class="max-w-xs px-4 py-4">
+    <x-base-tenant::panel
+        :heading="__('base-tenant::security.session.title')"
+        :description="__('base-tenant::security.session.description')"
+    >
+        <div class="max-w-xs">
             <flux:input
                 type="number"
                 min="0"
@@ -142,7 +118,7 @@
                 :disabled="! $canUpdate"
             />
         </div>
-    </div>
+    </x-base-tenant::panel>
 
     @if($canUpdate)
         <div class="flex justify-end">

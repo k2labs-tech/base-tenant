@@ -49,10 +49,10 @@
         @endif
     </x-base-tenant::page.header>
 
-    <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+    <x-base-tenant::panel :padded="false">
         {{-- Barra de herramientas: buscar | filtrar. La misma gramática y el
              mismo orden que las pantallas tabulares. --}}
-        <div class="flex flex-wrap items-center gap-2 border-b border-zinc-200 bg-zinc-50/60 px-3 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/40">
+        <x-slot:toolbar>
             <div class="min-w-56 flex-1">
                 <flux:input
                     wire:model.live.debounce.300ms="search"
@@ -65,7 +65,7 @@
                 />
             </div>
 
-            <div class="h-5 w-px bg-zinc-200 dark:bg-zinc-700"></div>
+            <x-base-tenant::panel.divider />
 
             <flux:dropdown>
                 <flux:button size="sm" icon="funnel" icon:trailing="chevron-down">
@@ -101,7 +101,7 @@
                     </div>
                 </flux:menu>
             </flux:dropdown>
-        </div>
+        </x-slot:toolbar>
 
         @if($hasActiveFilters)
             <div class="flex flex-wrap items-center gap-2 border-b border-zinc-200 px-3 py-2 dark:border-zinc-800">
@@ -280,19 +280,21 @@
                 @endforeach
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 bg-zinc-50/60 px-4 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/40">
-                <p class="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
-                    {{ __('base-tenant::common.showing', [
-                        'from' => $notifications->firstItem(),
-                        'to' => $notifications->lastItem(),
-                        'total' => $notifications->total(),
-                    ]) }}
-                </p>
+            <x-slot:footer>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <p class="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+                        {{ __('base-tenant::common.showing', [
+                            'from' => $notifications->firstItem(),
+                            'to' => $notifications->lastItem(),
+                            'total' => $notifications->total(),
+                        ]) }}
+                    </p>
 
-                <div>{{ $notifications->links() }}</div>
-            </div>
+                    <div>{{ $notifications->links() }}</div>
+                </div>
+            </x-slot:footer>
         @endif
-    </div>
+    </x-base-tenant::panel>
 
     <flux:modal wire:model="showDeleteModal" name="confirm-notifications-deletion" class="min-w-[22rem]">
         <div class="space-y-6">

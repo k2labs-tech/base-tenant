@@ -14,17 +14,11 @@
 
     {{-- El subdominio --}}
     @if($subdomainsEnabled)
-        <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-            <div class="border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
-                <h2 class="text-sm font-semibold text-zinc-900 dark:text-white">
-                    {{ __('base-tenant::domains.subdomain.title') }}
-                </h2>
-                <p class="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
-                    {{ __('base-tenant::domains.subdomain.description') }}
-                </p>
-            </div>
-
-            <div class="space-y-3 px-4 py-4">
+        <x-base-tenant::panel
+            :heading="__('base-tenant::domains.subdomain.title')"
+            :description="__('base-tenant::domains.subdomain.description')"
+        >
+            <div class="space-y-3">
                 <div class="flex flex-wrap items-end gap-2">
                     <div class="min-w-56 flex-1">
                         <flux:input
@@ -57,21 +51,16 @@
                     {{ __('base-tenant::domains.subdomain.hint') }}
                 </p>
             </div>
-        </div>
+        </x-base-tenant::panel>
     @endif
 
     {{-- Los dominios propios --}}
     @if($customEnabled)
-        <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-            <div class="border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
-                <h2 class="text-sm font-semibold text-zinc-900 dark:text-white">
-                    {{ __('base-tenant::domains.custom.title') }}
-                </h2>
-                <p class="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
-                    {{ __('base-tenant::domains.custom.description') }}
-                </p>
-            </div>
-
+        <x-base-tenant::panel
+            :heading="__('base-tenant::domains.custom.title')"
+            :description="__('base-tenant::domains.custom.description')"
+            :padded="false"
+        >
             @if($canUpdate && ($maxDomains === 0 || $domains->count() < $maxDomains))
                 <div class="space-y-2 border-b border-zinc-200 px-4 py-4 dark:border-zinc-800">
                     <div class="flex flex-wrap items-end gap-2">
@@ -209,6 +198,6 @@
                     @endforeach
                 </ul>
             @endif
-        </div>
+        </x-base-tenant::panel>
     @endif
 </div>
