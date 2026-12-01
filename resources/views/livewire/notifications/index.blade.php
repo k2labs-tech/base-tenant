@@ -61,7 +61,7 @@
                     size="sm"
                     type="search"
                     :placeholder="__('base-tenant::notifications.search_placeholder')"
-                    :label:sr-only="__('base-tenant::common.search')"
+                    :label="__('base-tenant::common.search')" label:sr-only
                 />
             </div>
 

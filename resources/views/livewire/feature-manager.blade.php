@@ -20,7 +20,7 @@
             @if($accounts->isNotEmpty())
                 <x-slot:actions>
                     <div class="w-full sm:w-64">
-                        <flux:select wire:change="selectAccount($event.target.value)" size="sm" :label:sr-only="__('base-tenant::features.account')">
+                        <flux:select wire:change="selectAccount($event.target.value)" size="sm" :label="__('base-tenant::features.account')" label:sr-only>
                             @foreach($accounts as $option)
                                 <flux:select.option value="{{ $option->id }}" :selected="$option->id === $accountId">{{ $option->name }}</flux:select.option>
                             @endforeach
@@ -66,7 +66,7 @@
                         size="sm"
                         type="search"
                         :placeholder="__('base-tenant::features.search_placeholder')"
-                        :label:sr-only="__('base-tenant::common.search')"
+                        :label="__('base-tenant::common.search')" label:sr-only
                     />
                 </div>
 

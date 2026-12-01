@@ -27,12 +27,12 @@
                     wire:model="email"
                     type="email"
                     :placeholder="__('base-tenant::invitations.email_placeholder')"
-                    :label:sr-only="__('base-tenant::invitations.col_email')"
+                    :label="__('base-tenant::invitations.col_email')" label:sr-only
                 />
             </div>
 
             <div class="sm:w-56">
-                <flux:select wire:model="selectedRole" :label:sr-only="__('base-tenant::invitations.col_role')">
+                <flux:select wire:model="selectedRole" :label="__('base-tenant::invitations.col_role')" label:sr-only>
                     <flux:select.option value="">{{ __('base-tenant::invitations.select_role') }}</flux:select.option>
 
                     @foreach($roles as $role)
@@ -60,7 +60,7 @@
                     size="sm"
                     type="search"
                     :placeholder="__('base-tenant::invitations.search_placeholder')"
-                    :label:sr-only="__('base-tenant::common.search')"
+                    :label="__('base-tenant::common.search')" label:sr-only
                 />
             </div>
 
@@ -109,7 +109,7 @@
                 />
             </flux:button.group>
 
-            <flux:select wire:model.live="perPage" size="sm" class="w-20" :label:sr-only="__('base-tenant::common.per_page')">
+            <flux:select wire:model.live="perPage" size="sm" class="w-20" :label="__('base-tenant::common.per_page')" label:sr-only>
                 @foreach($perPageOptions as $option)
                     <flux:select.option value="{{ $option }}">{{ $option }}</flux:select.option>
                 @endforeach

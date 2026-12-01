@@ -32,7 +32,7 @@
                     size="sm"
                     type="search"
                     :placeholder="__('base-tenant::files.search_placeholder')"
-                    :label:sr-only="__('base-tenant::common.search')"
+                    :label="__('base-tenant::common.search')" label:sr-only
                 />
             </div>
 
@@ -96,7 +96,7 @@
                 />
             </flux:button.group>
 
-            <flux:select wire:model.live="perPage" size="sm" class="w-20" :label:sr-only="__('base-tenant::common.per_page')">
+            <flux:select wire:model.live="perPage" size="sm" class="w-20" :label="__('base-tenant::common.per_page')" label:sr-only>
                 @foreach($perPageOptions as $option)
                     <flux:select.option value="{{ $option }}">{{ $option }}</flux:select.option>
                 @endforeach

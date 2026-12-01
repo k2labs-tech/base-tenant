@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\File;
 
 /**
  * The layout pieces shared by package screens and host application screens.
@@ -114,4 +115,17 @@ test('a sortable column calls the sort action and marks the sorted one', functio
     expect($sorted)->toContain("wire:click=\"sort('name')\"")->toContain('aria-sort="descending"')
         ->and($other)->toContain("wire:click=\"sortBy('email')\"")->not->toContain('aria-sort')
         ->and($plain)->toContain('Status')->not->toContain('<button');
+});
+
+test('hidden field labels use the form Flux understands', function () {
+    // `label:sr-only="Search"` is not a Flux prop: it renders a stray HTML
+    // attribute and no label at all, leaving the field without an accessible
+    // name. The working form is `label="Search" label:sr-only`.
+    $offending = collect(File::allFiles(dirname(__DIR__, 2).'/resources/views'))
+        ->filter(fn ($file): bool => (bool) preg_match('/label:sr-only="/', $file->getContents()))
+        ->map(fn ($file): string => $file->getRelativePathname())
+        ->values()
+        ->all();
+
+    expect($offending)->toBe([]);
 });
