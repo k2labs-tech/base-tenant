@@ -15,91 +15,79 @@
     <form wire:submit="saveAccount" class="space-y-10">
         <flux:separator />
 
-        <section class="grid gap-6 md:grid-cols-3">
-            <div class="md:col-span-1">
-                <flux:heading size="lg">{{ __('base-tenant::accounts.account_information') }}</flux:heading>
-                <flux:subheading>{{ __('base-tenant::accounts.account_information_description') }}</flux:subheading>
-            </div>
+        <x-base-tenant::form-section
+            :heading="__('base-tenant::accounts.account_information')"
+            :description="__('base-tenant::accounts.account_information_description')"
+        >
+            <flux:input wire:model="name" :label="__('base-tenant::accounts.name')" required />
 
-            <div class="md:col-span-2 max-w-xl space-y-4">
-                <flux:input wire:model="name" :label="__('base-tenant::accounts.name')" required />
+            <flux:select
+                wire:model="selected_owner_id"
+                :label="__('base-tenant::accounts.owner')"
+                :placeholder="__('base-tenant::accounts.select_owner')"
+            >
+                @foreach($users as $user)
+                    <flux:select.option value="{{ $user->id }}">{{ $user->name }} ({{ $user->email }})</flux:select.option>
+                @endforeach
+            </flux:select>
 
-                <flux:select
-                    wire:model="selected_owner_id"
-                    :label="__('base-tenant::accounts.owner')"
-                    :placeholder="__('base-tenant::accounts.select_owner')"
-                >
-                    @foreach($users as $user)
-                        <flux:select.option value="{{ $user->id }}">{{ $user->name }} ({{ $user->email }})</flux:select.option>
-                    @endforeach
-                </flux:select>
+            <flux:checkbox
+                wire:model="active"
+                :label="__('base-tenant::accounts.active')"
+                :description="__('base-tenant::accounts.active_description')"
+            />
 
-                <flux:checkbox
-                    wire:model="active"
-                    :label="__('base-tenant::accounts.active')"
-                    :description="__('base-tenant::accounts.active_description')"
-                />
-
-                <flux:error name="active" />
-            </div>
-        </section>
+            <flux:error name="active" />
+        </x-base-tenant::form-section>
 
         <flux:separator />
 
-        <section class="grid gap-6 md:grid-cols-3">
-            <div class="md:col-span-1">
-                <flux:heading size="lg">{{ __('base-tenant::accounts.contact_details') }}</flux:heading>
-                <flux:subheading>{{ __('base-tenant::accounts.contact_details_description') }}</flux:subheading>
+        <x-base-tenant::form-section
+            :heading="__('base-tenant::accounts.contact_details')"
+            :description="__('base-tenant::accounts.contact_details_description')"
+        >
+            <div class="grid gap-4 sm:grid-cols-2">
+                <flux:input wire:model="email" type="email" :label="__('base-tenant::accounts.email')" />
+                <flux:input wire:model="phone" :label="__('base-tenant::accounts.phone')" />
             </div>
 
-            <div class="md:col-span-2 max-w-xl space-y-4">
-                <div class="grid gap-4 sm:grid-cols-2">
-                    <flux:input wire:model="email" type="email" :label="__('base-tenant::accounts.email')" />
-                    <flux:input wire:model="phone" :label="__('base-tenant::accounts.phone')" />
-                </div>
+            <flux:input wire:model="address" :label="__('base-tenant::accounts.address')" />
 
-                <flux:input wire:model="address" :label="__('base-tenant::accounts.address')" />
-
-                <div class="grid gap-4 sm:grid-cols-2">
-                    <flux:input wire:model="city" :label="__('base-tenant::accounts.city')" />
-                    <flux:input wire:model="state" :label="__('base-tenant::accounts.state')" />
-                    <flux:input wire:model="country" :label="__('base-tenant::accounts.country')" />
-                    <flux:input wire:model="postal_code" :label="__('base-tenant::accounts.postal_code')" />
-                </div>
-
-                <flux:input wire:model="vat" :label="__('base-tenant::accounts.vat')" />
+            <div class="grid gap-4 sm:grid-cols-2">
+                <flux:input wire:model="city" :label="__('base-tenant::accounts.city')" />
+                <flux:input wire:model="state" :label="__('base-tenant::accounts.state')" />
+                <flux:input wire:model="country" :label="__('base-tenant::accounts.country')" />
+                <flux:input wire:model="postal_code" :label="__('base-tenant::accounts.postal_code')" />
             </div>
-        </section>
+
+            <flux:input wire:model="vat" :label="__('base-tenant::accounts.vat')" />
+        </x-base-tenant::form-section>
 
         @if($globalForcePasswordChangeEnabled)
             <flux:separator />
 
-            <section class="grid gap-6 md:grid-cols-3">
-                <div class="md:col-span-1">
-                    <flux:heading size="lg">{{ __('base-tenant::accounts.force_password_change') }}</flux:heading>
-                    <flux:subheading>{{ __('base-tenant::accounts.force_password_change_description') }}</flux:subheading>
-                </div>
-
-                <div class="md:col-span-2 max-w-xl">
-                    <flux:radio.group wire:model="force_password_change">
-                        <flux:radio
-                            value=""
-                            :label="__('base-tenant::accounts.force_password_inherit')"
-                            :description="__('base-tenant::accounts.force_password_inherit_description')"
-                        />
-                        <flux:radio
-                            value="1"
-                            :label="__('base-tenant::accounts.force_password_enabled')"
-                            :description="__('base-tenant::accounts.force_password_enabled_description')"
-                        />
-                        <flux:radio
-                            value="0"
-                            :label="__('base-tenant::accounts.force_password_disabled')"
-                            :description="__('base-tenant::accounts.force_password_disabled_description')"
-                        />
-                    </flux:radio.group>
-                </div>
-            </section>
+            <x-base-tenant::form-section
+                :heading="__('base-tenant::accounts.force_password_change')"
+                :description="__('base-tenant::accounts.force_password_change_description')"
+            >
+                <flux:radio.group wire:model="force_password_change">
+                    <flux:radio
+                        value=""
+                        :label="__('base-tenant::accounts.force_password_inherit')"
+                        :description="__('base-tenant::accounts.force_password_inherit_description')"
+                    />
+                    <flux:radio
+                        value="1"
+                        :label="__('base-tenant::accounts.force_password_enabled')"
+                        :description="__('base-tenant::accounts.force_password_enabled_description')"
+                    />
+                    <flux:radio
+                        value="0"
+                        :label="__('base-tenant::accounts.force_password_disabled')"
+                        :description="__('base-tenant::accounts.force_password_disabled_description')"
+                    />
+                </flux:radio.group>
+            </x-base-tenant::form-section>
         @endif
 
         <flux:separator />
@@ -125,13 +113,11 @@
     @if(! $isCreateMode && $accountUsers->count() > 0)
         <flux:separator />
 
-        <section class="grid gap-6 md:grid-cols-3">
-            <div class="md:col-span-1">
-                <flux:heading size="lg">{{ __('base-tenant::accounts.account_users') }}</flux:heading>
-                <flux:subheading>{{ __('base-tenant::accounts.account_users_description') }}</flux:subheading>
-            </div>
-
-            <div class="md:col-span-2 max-w-xl space-y-2">
+        <x-base-tenant::form-section
+            :heading="__('base-tenant::accounts.account_users')"
+            :description="__('base-tenant::accounts.account_users_description')"
+        >
+            <div class="space-y-2">
                 @foreach($accountUsers as $accountUser)
                     <div class="flex items-center justify-between gap-3 rounded-lg border border-zinc-200 dark:border-zinc-700 p-3">
                         <div class="flex items-center gap-3">
@@ -153,6 +139,6 @@
                     </div>
                 @endforeach
             </div>
-        </section>
+        </x-base-tenant::form-section>
     @endif
 </div>

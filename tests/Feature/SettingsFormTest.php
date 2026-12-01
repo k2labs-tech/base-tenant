@@ -213,7 +213,8 @@ test('el reto de dos factores conserva la vuelta al acceso', function () {
 test('el segundo factor usa el patrón de dos columnas del resto del perfil', function () {
     $ruta = dirname(__DIR__, 2).'/resources/views/livewire/two-factor-authentication.blade.php';
 
-    expect((string) file_get_contents($ruta))->toContain('md:grid-cols-3');
+    // The two-column layout lives in the shared form-section component.
+    expect((string) file_get_contents($ruta))->toContain('<x-base-tenant::form-section');
 });
 
 /**

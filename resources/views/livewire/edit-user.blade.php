@@ -12,13 +12,11 @@
 
     <flux:separator />
 
-    <section class="grid gap-6 md:grid-cols-3">
-        <div class="md:col-span-1">
-            <flux:heading size="lg">{{ __('base-tenant::users.profile_information') }}</flux:heading>
-            <flux:subheading>{{ __('base-tenant::users.profile_information_description') }}</flux:subheading>
-        </div>
-
-        <form wire:submit="updateProfileInformation" class="md:col-span-2 max-w-xl space-y-4">
+    <form wire:submit="updateProfileInformation">
+        <x-base-tenant::form-section
+            :heading="__('base-tenant::users.profile_information')"
+            :description="__('base-tenant::users.profile_information_description')"
+        >
             <flux:input wire:model="name" :label="__('base-tenant::users.name')" required />
             <flux:input wire:model="email" type="email" :label="__('base-tenant::users.email')" required />
             <flux:input wire:model="phone" :label="__('base-tenant::users.phone')" />
@@ -27,18 +25,16 @@
                 <span wire:loading.remove wire:target="updateProfileInformation">{{ __('base-tenant::users.save_profile') }}</span>
                 <span wire:loading wire:target="updateProfileInformation">{{ __('base-tenant::common.saving') }}</span>
             </flux:button>
-        </form>
-    </section>
+        </x-base-tenant::form-section>
+    </form>
 
     <flux:separator />
 
-    <section class="grid gap-6 md:grid-cols-3">
-        <div class="md:col-span-1">
-            <flux:heading size="lg">{{ __('base-tenant::users.update_password') }}</flux:heading>
-            <flux:subheading>{{ __('base-tenant::users.update_password_description') }}</flux:subheading>
-        </div>
-
-        <form wire:submit="updatePassword" class="md:col-span-2 max-w-xl space-y-4">
+    <form wire:submit="updatePassword">
+        <x-base-tenant::form-section
+            :heading="__('base-tenant::users.update_password')"
+            :description="__('base-tenant::users.update_password_description')"
+        >
             <flux:input wire:model="password" type="password" :label="__('base-tenant::users.new_password')" viewable />
             <flux:input wire:model="password_confirmation" type="password" :label="__('base-tenant::users.confirm_password')" viewable />
 
@@ -46,18 +42,16 @@
                 <span wire:loading.remove wire:target="updatePassword">{{ __('base-tenant::users.update_password') }}</span>
                 <span wire:loading wire:target="updatePassword">{{ __('base-tenant::common.saving') }}</span>
             </flux:button>
-        </form>
-    </section>
+        </x-base-tenant::form-section>
+    </form>
 
     <flux:separator />
 
-    <section class="grid gap-6 md:grid-cols-3">
-        <div class="md:col-span-1">
-            <flux:heading size="lg">{{ __('base-tenant::users.preferences') }}</flux:heading>
-            <flux:subheading>{{ __('base-tenant::users.preferences_description') }}</flux:subheading>
-        </div>
-
-        <form wire:submit="updatePreferences" class="md:col-span-2 max-w-xl space-y-4">
+    <form wire:submit="updatePreferences">
+        <x-base-tenant::form-section
+            :heading="__('base-tenant::users.preferences')"
+            :description="__('base-tenant::users.preferences_description')"
+        >
             <div class="grid gap-4 sm:grid-cols-2">
                 <flux:select wire:model="timezone" :label="__('base-tenant::users.timezone')" :placeholder="__('base-tenant::users.select_timezone')">
                     @foreach($timezones as $tz)
@@ -111,18 +105,16 @@
                 <span wire:loading.remove wire:target="updatePreferences">{{ __('base-tenant::users.save_preferences') }}</span>
                 <span wire:loading wire:target="updatePreferences">{{ __('base-tenant::common.saving') }}</span>
             </flux:button>
-        </form>
-    </section>
+        </x-base-tenant::form-section>
+    </form>
 
     <flux:separator />
 
-    <section class="grid gap-6 md:grid-cols-3">
-        <div class="md:col-span-1">
-            <flux:heading size="lg">{{ __('base-tenant::users.user_roles') }}</flux:heading>
-            <flux:subheading>{{ __('base-tenant::users.user_roles_description') }}</flux:subheading>
-        </div>
-
-        <form wire:submit="updateRoles" class="md:col-span-2 max-w-xl space-y-4">
+    <form wire:submit="updateRoles">
+        <x-base-tenant::form-section
+            :heading="__('base-tenant::users.user_roles')"
+            :description="__('base-tenant::users.user_roles_description')"
+        >
             @if($roles->isEmpty())
                 <flux:text>{{ __('base-tenant::users.no_roles_available') }}</flux:text>
             @else
@@ -147,6 +139,6 @@
                 <span wire:loading.remove wire:target="updateRoles">{{ __('base-tenant::users.update_roles') }}</span>
                 <span wire:loading wire:target="updateRoles">{{ __('base-tenant::common.saving') }}</span>
             </flux:button>
-        </form>
-    </section>
+        </x-base-tenant::form-section>
+    </form>
 </div>
