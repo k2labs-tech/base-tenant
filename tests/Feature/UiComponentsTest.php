@@ -105,3 +105,13 @@ test('a stat is a link only when it has somewhere to go', function () {
     expect($plain)->toContain('<div')->not->toContain('href=')
         ->and($linked)->toContain('href="/keys"')->toContain('3 missing');
 });
+
+test('a sortable column calls the sort action and marks the sorted one', function () {
+    $sorted = Blade::render('<x-base-tenant::table.column sortable="name" sorted="name" direction="desc">Name</x-base-tenant::table.column>');
+    $other = Blade::render('<x-base-tenant::table.column sortable="email" sorted="name" action="sortBy">Email</x-base-tenant::table.column>');
+    $plain = Blade::render('<x-base-tenant::table.column>Status</x-base-tenant::table.column>');
+
+    expect($sorted)->toContain("wire:click=\"sort('name')\"")->toContain('aria-sort="descending"')
+        ->and($other)->toContain("wire:click=\"sortBy('email')\"")->not->toContain('aria-sort')
+        ->and($plain)->toContain('Status')->not->toContain('<button');
+});
