@@ -105,6 +105,7 @@ use Base\Tenant\Livewire\UsageManager;
 use Base\Tenant\Livewire\UserManager;
 use Base\Tenant\Menu\DefaultMenus;
 use Base\Tenant\Menu\MenuManager;
+use Base\Tenant\Menu\SidebarGroups;
 use Base\Tenant\Metering\MeterManager;
 use Base\Tenant\Metering\MetricRegistry;
 use Base\Tenant\Metering\UsageStore;
@@ -143,6 +144,7 @@ use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail as VerifyEmailNotification;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Routing\Router;
@@ -455,6 +457,10 @@ class BaseTenantServiceProvider extends ServiceProvider
         Livewire::addPersistentMiddleware(static::persistentMiddleware());
 
         $router->pushMiddlewareToGroup('web', SetAccountContext::class);
+
+        // Written by the sidebar's JavaScript; encrypted, Laravel could not
+        // read it and every group would expand again on navigation.
+        EncryptCookies::except(SidebarGroups::COOKIE);
 
         if (config('base-tenant.force_password_change.enabled', false)) {
             $router->pushMiddlewareToGroup('web', EnsurePasswordChanged::class);
