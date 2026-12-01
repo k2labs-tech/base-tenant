@@ -1,0 +1,107 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Support\Facades\Blade;
+
+/**
+ * The layout pieces shared by package screens and host application screens.
+ * A host builds its own screens out of them, so their markup is a contract:
+ * these tests pin what each one renders and which parts are optional.
+ */
+test('the page header renders the title, count, description and actions', function () {
+    $html = Blade::render(<<<'BLADE'
+        <x-base-tenant::page.header title="Projects" :count="1234" description="Everything you translate.">
+            <x-slot:actions><button>New project</button></x-slot:actions>
+        </x-base-tenant::page.header>
+        BLADE);
+
+    expect($html)
+        ->toContain('<h1')
+        ->toContain('Projects')
+        ->toContain('1,234')
+        ->toContain('Everything you translate.')
+        ->toContain('<button>New project</button>');
+});
+
+test('the page header leaves out what it is not given', function () {
+    $html = Blade::render('<x-base-tenant::page.header title="Projects" />');
+
+    expect($html)
+        ->toContain('Projects')
+        ->not->toContain('rounded-full')
+        ->not->toContain('<p');
+});
+
+test('the panel renders its toolbar, body and footer', function () {
+    $html = Blade::render(<<<'BLADE'
+        <x-base-tenant::panel :padded="false">
+            <x-slot:toolbar>search<x-base-tenant::panel.divider />filter</x-slot:toolbar>
+            <table></table>
+            <x-slot:footer>pagination</x-slot:footer>
+        </x-base-tenant::panel>
+        BLADE);
+
+    expect($html)
+        ->toContain('data-panel')
+        ->toContain('search')
+        ->toContain('aria-hidden="true"')
+        ->toContain('<table></table>')
+        ->toContain('pagination')
+        ->not->toContain('p-4 sm:p-5');
+});
+
+test('the panel pads its body and shows a heading by default', function () {
+    $html = Blade::render('<x-base-tenant::panel heading="Members" description="Who works here.">body</x-base-tenant::panel>');
+
+    expect($html)
+        ->toContain('<h2')
+        ->toContain('Members')
+        ->toContain('Who works here.')
+        ->toContain('p-4 sm:p-5');
+});
+
+test('the form section puts the explanation next to the fields', function () {
+    $html = Blade::render('<x-base-tenant::form-section heading="Profile" description="Your name.">fields</x-base-tenant::form-section>');
+
+    expect($html)
+        ->toContain('data-form-section')
+        ->toContain('Profile')
+        ->toContain('Your name.')
+        ->toContain('fields');
+});
+
+test('a notice takes the colours of its variant', function (string $variant, string $scale) {
+    $html = Blade::render("<x-base-tenant::notice variant=\"{$variant}\">Heads up</x-base-tenant::notice>");
+
+    expect($html)
+        ->toContain('Heads up')
+        ->toContain("bg-{$scale}-50")
+        ->toContain("data-notice=\"{$variant}\"");
+})->with([
+    ['danger', 'danger'],
+    ['warning', 'warning'],
+    ['success', 'success'],
+    ['info', 'info'],
+]);
+
+test('the empty state names what is missing and offers the action', function () {
+    $html = Blade::render(<<<'BLADE'
+        <x-base-tenant::empty-state icon="folder" heading="No projects yet" description="Create one to start.">
+            <x-slot:actions><button>Create</button></x-slot:actions>
+        </x-base-tenant::empty-state>
+        BLADE);
+
+    expect($html)
+        ->toContain('No projects yet')
+        ->toContain('Create one to start.')
+        ->toContain('<button>Create</button>');
+});
+
+test('a stat is a link only when it has somewhere to go', function () {
+    $plain = Blade::render('<x-base-tenant::stat label="Keys" value="42" />');
+    $linked = Blade::render('<x-base-tenant::stat label="Keys" value="42" href="/keys" hint="3 missing" />');
+
+    expect($plain)->toContain('<div')->not->toContain('href=')
+        ->and($linked)->toContain('href="/keys"')->toContain('3 missing');
+});
