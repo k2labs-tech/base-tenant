@@ -23,7 +23,7 @@ class UserTenantResolver implements TenantResolver
 
         $accountId = $user->last_account_id
             ?? $user->account_id
-            ?? $user->accounts()->value('accounts.id');
+            ?? $user->firstAccountId();
 
         if (! $accountId) {
             return null;

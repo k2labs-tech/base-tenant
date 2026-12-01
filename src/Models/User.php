@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
@@ -125,6 +126,37 @@ class User extends Authenticatable
         return $this->belongsToMany(
             config('base-tenant.models.account', Account::class)
         )->withTimestamps();
+    }
+
+    /**
+     * The user's memberships as a plain query on the pivot, limited to
+     * accounts that still exist.
+     *
+     * Membership checks run while the account in context is being resolved,
+     * and that happens lazily: often inside an eager load, where Laravel
+     * builds every relation with its constraints switched off. Through
+     * accounts() the query would lose its `user_id` filter there and match
+     * any account with a member. Built by hand, it keeps it.
+     */
+    public function accountMemberships(): QueryBuilder
+    {
+        $relation = $this->accounts();
+        $accounts = $relation->getRelated();
+
+        return $relation->newPivotStatement()
+            ->where($relation->getQualifiedForeignPivotKeyName(), $this->getKey())
+            ->whereIn(
+                $relation->getQualifiedRelatedPivotKeyName(),
+                $accounts->newQuery()->select($accounts->getQualifiedKeyName())->toBase(),
+            );
+    }
+
+    /** The first account the user is a member of, safe to call while resolving tenancy. */
+    public function firstAccountId(): ?string
+    {
+        $value = $this->accountMemberships()->value($this->accounts()->getQualifiedRelatedPivotKeyName());
+
+        return $value === null ? null : (string) $value;
     }
 
     /**

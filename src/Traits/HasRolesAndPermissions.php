@@ -82,7 +82,10 @@ trait HasRolesAndPermissions
             return true;
         }
 
-        return $this->accounts()->whereKey($accountId)->exists();
+        // Not through accounts(): see accountMemberships().
+        return $this->accountMemberships()
+            ->where($this->accounts()->getQualifiedRelatedPivotKeyName(), $accountId)
+            ->exists();
     }
 
     /**
