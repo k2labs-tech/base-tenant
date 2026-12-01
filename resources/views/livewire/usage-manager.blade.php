@@ -14,17 +14,15 @@
     @if($summary['at_limit'] > 0 || $summary['approaching'] > 0)
         <div class="flex flex-wrap items-center gap-2">
             @if($summary['at_limit'] > 0)
-                <div class="flex items-center gap-2 rounded-lg border border-danger-200 bg-danger-50 px-3 py-2 text-sm text-danger-800 dark:border-danger-900 dark:bg-danger-950/40 dark:text-danger-200">
-                    <flux:icon.exclamation-circle variant="micro" />
+                <x-base-tenant::notice variant="danger">
                     {{ trans_choice('base-tenant::metering.at_limit_summary', $summary['at_limit'], ['count' => $summary['at_limit']]) }}
-                </div>
+                </x-base-tenant::notice>
             @endif
 
             @if($summary['approaching'] > 0)
-                <div class="flex items-center gap-2 rounded-lg border border-warning-200 bg-warning-50 px-3 py-2 text-sm text-warning-800 dark:border-warning-900 dark:bg-warning-950/40 dark:text-warning-200">
-                    <flux:icon.exclamation-triangle variant="micro" />
+                <x-base-tenant::notice variant="warning">
                     {{ trans_choice('base-tenant::metering.approaching_summary', $summary['approaching'], ['count' => $summary['approaching']]) }}
-                </div>
+                </x-base-tenant::notice>
             @endif
         </div>
     @endif

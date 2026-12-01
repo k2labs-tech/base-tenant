@@ -21,10 +21,9 @@
          dentro: no se ve en el listado más que por una insignia pequeña, así
          que merece decirlo arriba. --}}
     @if($summary['inactive'] > 0)
-        <div class="flex items-center gap-2 rounded-lg border border-warning-200 bg-warning-50 px-3 py-2 text-sm text-warning-800 dark:border-warning-900 dark:bg-warning-950/40 dark:text-warning-200">
-            <flux:icon.exclamation-triangle variant="micro" />
+        <x-base-tenant::notice variant="warning">
             {{ trans_choice('base-tenant::accounts.inactive_summary', $summary['inactive'], ['count' => $summary['inactive']]) }}
-        </div>
+        </x-base-tenant::notice>
     @endif
 
     <x-base-tenant::panel :padded="false">

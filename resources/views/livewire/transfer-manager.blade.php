@@ -17,10 +17,9 @@
             @endif
 
             @if($summary['failed'] > 0)
-                <div class="flex items-center gap-2 rounded-lg border border-danger-200 bg-danger-50 px-3 py-2 text-sm text-danger-800 dark:border-danger-900 dark:bg-danger-950/40 dark:text-danger-200">
-                    <flux:icon.exclamation-circle variant="micro" />
+                <x-base-tenant::notice variant="danger">
                     {{ trans_choice('base-tenant::transfer.failed_summary', $summary['failed'], ['count' => $summary['failed']]) }}
-                </div>
+                </x-base-tenant::notice>
             @endif
         </div>
     @endif

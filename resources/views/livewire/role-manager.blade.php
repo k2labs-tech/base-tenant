@@ -110,9 +110,7 @@
                     @endcan
                 </form>
             @else
-                <div class="rounded-lg border border-dashed border-zinc-300 dark:border-zinc-600 p-8 text-center">
-                    <flux:text>{{ __('base-tenant::roles.select_role') }}</flux:text>
-                </div>
+                <x-base-tenant::empty-state :heading="__('base-tenant::roles.select_role')" />
             @endif
         </div>
     </div>

@@ -10,10 +10,9 @@
     {{-- Una credencial caducada para de sincronizar sin avisar a nadie: la
          cifra va arriba y no escondida en una fila. --}}
     @if($summary['failing'] > 0)
-        <div class="flex items-center gap-2 rounded-lg border border-danger-200 bg-danger-50 px-3 py-2 text-sm text-danger-800 dark:border-danger-900 dark:bg-danger-950/40 dark:text-danger-200">
-            <flux:icon.exclamation-circle variant="micro" />
+        <x-base-tenant::notice variant="danger">
             {{ trans_choice('base-tenant::connections.summary.failing', $summary['failing'], ['count' => $summary['failing']]) }}
-        </div>
+        </x-base-tenant::notice>
     @endif
 
     <x-base-tenant::panel :padded="false">

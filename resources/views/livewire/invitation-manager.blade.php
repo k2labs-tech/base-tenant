@@ -12,10 +12,9 @@
     {{-- Una invitación caducada no la ve nadie: ni llegó a usarse ni avisa de
          nada. Decirlo arriba es lo que convierte la lista en algo accionable. --}}
     @if($summary['expired'] > 0)
-        <div class="flex items-center gap-2 rounded-lg border border-warning-200 bg-warning-50 px-3 py-2 text-sm text-warning-800 dark:border-warning-900 dark:bg-warning-950/40 dark:text-warning-200">
-            <flux:icon.exclamation-triangle variant="micro" />
+        <x-base-tenant::notice variant="warning">
             {{ trans_choice('base-tenant::invitations.expired_summary', $summary['expired'], ['count' => $summary['expired']]) }}
-        </div>
+        </x-base-tenant::notice>
     @endif
 
     {{-- El formulario se queda encima de la tabla, no en un modal: invitar es

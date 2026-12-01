@@ -24,10 +24,9 @@
     @endif
 
     @if($summary['unverified'] > 0)
-        <div class="flex items-center gap-2 rounded-lg border border-warning-200 bg-warning-50 px-3 py-2 text-sm text-warning-800 dark:border-warning-900 dark:bg-warning-950/40 dark:text-warning-200">
-            <flux:icon.exclamation-triangle variant="micro" />
+        <x-base-tenant::notice variant="warning">
             {{ trans_choice('base-tenant::users.unverified_summary', $summary['unverified'], ['count' => $summary['unverified']]) }}
-        </div>
+        </x-base-tenant::notice>
     @endif
 
     <x-base-tenant::panel :padded="false">
