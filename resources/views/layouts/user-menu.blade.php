@@ -19,11 +19,12 @@
             {{ __('base-tenant::app.dropdown.link.profile') }}
         </flux:menu.item>
 
-        @can('accounts.update')
+        {{-- The editor can be switched off (base-tenant.settings.enabled). --}}
+        @if (Route::has('base-tenant.settings.index') && Gate::allows('accounts.update'))
             <flux:menu.item icon="cog-6-tooth" :href="route('base-tenant.settings.index')" wire:navigate>
                 {{ __('base-tenant::app.dropdown.link.settings') }}
             </flux:menu.item>
-        @endcan
+        @endif
 
         <flux:menu.separator />
 

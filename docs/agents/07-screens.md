@@ -40,8 +40,8 @@ Plain views with no component and no permission: `base-tenant.dashboard`
 | `base-tenant.accounts.edit` | `/accounts/{account}/edit` | `base-tenant.edit-account` | `accounts.update` | |
 | `base-tenant.roles.index` | `/roles` | `base-tenant.role-manager` | `roles.view` | |
 | `base-tenant.menus.index` | `/navigation` | `base-tenant.navigation-manager` | `menus.update` | |
-| `base-tenant.features.index` | `/features` | `base-tenant.feature-manager` | `features.view` (editing: super admin) | |
-| `base-tenant.settings.index` | `/settings` | `base-tenant.account-settings` | `settings.view` (saving: `settings.update`) | |
+| `base-tenant.features.index` | `/features` | `base-tenant.feature-manager` | `features.view` (editing: super admin) | switch: `features.enabled` |
+| `base-tenant.settings.index` | `/settings` | `base-tenant.account-settings` | `settings.view` (saving: `settings.update`) | switch: `settings.enabled` |
 | `base-tenant.invitations.index` | `/invitations` | `base-tenant.invitation-manager` | `invitations.view` | |
 | `base-tenant.activity` | `/activity` | `base-tenant.activity-log` | `activity.view` | |
 | `base-tenant.notifications.index` | `/notifications` | `base-tenant.notifications.index` | — (own notifications) | |
@@ -52,8 +52,9 @@ Plain views with no component and no permission: `base-tenant.dashboard`
 | `base-tenant.connections.index` | `/connections` | `base-tenant.connection-manager` | `connections.manage` | connections |
 | `base-tenant.terms` | `/terms` | `base-tenant.accept-terms` | — | gdpr |
 
-The last six exist only when their module is on. **`route()` on a name from a
-disabled module throws** -- link to one from inside the same gate, or read the
+The last six exist only when their module is on, and the features and settings
+screens only while their switch is on. **`route()` on a name from a
+disabled module or screen throws** -- link to one from inside the same gate, or read the
 link from the menu, which is already filtered.
 
 Permissions are enforced in `mount()`, not on the route -- either
