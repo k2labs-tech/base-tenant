@@ -258,7 +258,7 @@
 
                                 @if($isSystemAdmin)
                                     <td class="px-4 {{ $rowPadding }}">
-                                        @if($user->is_admin || is_null($user->account_id))
+                                        @if($user->is_admin)
                                             <flux:badge size="sm" color="amber">{{ __('base-tenant::users.system_admin') }}</flux:badge>
                                         @elseif($user->account_id && $user->account)
                                             <span class="text-sm text-zinc-600 dark:text-zinc-300">{{ $user->account->name ?? $user->account->id }}</span>
