@@ -1,5 +1,6 @@
 @php
     use Base\Tenant\Facades\Menu;
+    use Base\Tenant\Menu\SidebarGroups;
 
     // Icono por sección de `base-tenant.menu.default_menus`. No es decoración:
     // `flux:sidebar.group` sólo emite el desplegable al vuelo —lo único visible
@@ -19,6 +20,9 @@
             'items' => Menu::tree($clave),
         ])
         ->filter(fn (array $seccion): bool => $seccion['items']->isNotEmpty());
+
+    // Inherited by every navigation-item `@include`, nested groups included.
+    $sidebarGroups = new SidebarGroups;
 @endphp
 
 <flux:sidebar.nav>
@@ -27,6 +31,8 @@
             expandable
             :icon="$seccion['icono']"
             :heading="__('base-tenant::menus.names.'.$seccion['clave'])"
+            :expanded="$sidebarGroups->expanded('menu:'.$seccion['clave'], true)"
+            data-sidebar-group="menu:{{ $seccion['clave'] }}"
         >
             @foreach($seccion['items'] as $item)
                 @include('base-tenant::layouts.navigation-item', ['item' => $item])
@@ -34,6 +40,34 @@
         </flux:sidebar.group>
     @endforeach
 </flux:sidebar.nav>
+
+{{-- Stores every group that is expanded or collapsed so the server renders it
+     the same way on the next navigation (see SidebarGroups). `ui-disclosure`
+     announces changes with `lofi-disclosable-change` and exposes its state in
+     `value`. --}}
+<script data-navigate-once>
+    document.addEventListener('lofi-disclosable-change', (event) => {
+        const group = event.target.closest?.('[data-sidebar-group]');
+
+        if (! group || group !== event.target) {
+            return;
+        }
+
+        const cookie = @js(\Base\Tenant\Menu\SidebarGroups::COOKIE);
+        let stored = {};
+
+        try {
+            const current = document.cookie.split('; ').find((pair) => pair.startsWith(cookie + '='));
+            stored = current ? JSON.parse(decodeURIComponent(current.slice(cookie.length + 1))) : {};
+        } catch {
+            stored = {};
+        }
+
+        stored[group.dataset.sidebarGroup] = Boolean(group.value);
+
+        document.cookie = `${cookie}=${encodeURIComponent(JSON.stringify(stored))}; path=/; max-age=31536000; SameSite=Lax`;
+    });
+</script>
 
 {{-- Un contador que baja sin recargar: cualquier componente puede lanzar
      `menu-badges-refresh` (p. ej. `$this->dispatch('menu-badges-refresh')`

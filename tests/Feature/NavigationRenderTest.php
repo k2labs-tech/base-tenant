@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Base\Tenant\Facades\Menu;
+use Base\Tenant\Menu\SidebarGroups;
 
 /**
  * La navegación es lo único del armazón que depende de datos: si el mapeo de
@@ -95,4 +96,42 @@ test('una entrada con hijos y sin icono cae en el icono de reserva', function ()
         ->toContain('data-flux-sidebar-group-dropdown="')
         ->toContain('Informes')
         ->toContain('/informes/ventas');
+});
+
+test('a group the person collapsed stays collapsed on the next navigation', function () {
+    $cuenta = $this->createAccount();
+    $admin = $this->createUser($cuenta, 'customer-admin');
+
+    $this->actingAsTenant($admin, $cuenta);
+
+    $expanded = '/<ui-disclosure[^>]*data-sidebar-group="menu:settings"[^>]*\sopen[\s>]/';
+
+    $this->get(route('base-tenant.dashboard'))
+        ->assertOk()
+        ->assertSee('data-sidebar-group="menu:settings"', false)
+        ->assertSeeHtml('lofi-disclosable-change');
+
+    expect($this->get(route('base-tenant.dashboard'))->getContent())->toMatch($expanded);
+
+    $collapsed = $this->withUnencryptedCookie(
+        SidebarGroups::COOKIE,
+        json_encode(['menu:settings' => false]),
+    )->get(route('base-tenant.dashboard'));
+
+    expect($collapsed->getContent())
+        ->toContain('data-sidebar-group="menu:settings"')
+        ->not->toMatch($expanded)
+        ->toMatch('/<ui-disclosure[^>]*data-sidebar-group="menu:main"[^>]*\sopen[\s>]/');
+});
+
+test('a tampered sidebar groups cookie does not break the sidebar', function () {
+    $cuenta = $this->createAccount();
+    $admin = $this->createUser($cuenta, 'customer-admin');
+
+    $this->actingAsTenant($admin, $cuenta);
+
+    $this->withUnencryptedCookie(SidebarGroups::COOKIE, '{"menu:settings":"no",')
+        ->get(route('base-tenant.dashboard'))
+        ->assertOk()
+        ->assertSee('data-sidebar-group="menu:settings"', false);
 });

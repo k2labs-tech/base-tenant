@@ -16,7 +16,8 @@
         expandable
         :icon="$item['icon'] ?? 'folder'"
         :heading="$item['title']"
-        :expanded="$item['active']"
+        :expanded="($sidebarGroups ?? new \Base\Tenant\Menu\SidebarGroups)->expanded('item:'.($item['key'] ?? $item['title']), $item['active'])"
+        data-sidebar-group="item:{{ $item['key'] ?? $item['title'] }}"
     >
         @foreach($item['children'] as $hijo)
             @include('base-tenant::layouts.navigation-item', ['item' => $hijo])
