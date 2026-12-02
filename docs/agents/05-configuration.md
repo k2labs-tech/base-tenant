@@ -50,7 +50,8 @@ those services, not an API for application code.
 | `ui.brand_name` / `.brand_logo` | Chrome | `APP_NAME` (`Laravel`), `null` |
 | `force_password_change` | `enabled`, `send_welcome_email` for users an admin creates | `false`, `true` |
 | `invitations` | `enabled`, `expires_in_days` | `true`, `7` |
-| `settings.enabled` / `.schemas` | Typed settings classes shown in the editor; more may be added with `Settings::register()` | `true`, `[]` |
+| `features.enabled` | The feature overrides screen (`/features`). `false` drops its route and menu entry; plan entitlements and stored overrides keep applying | `true` (`BASE_TENANT_FEATURES_ENABLED`) |
+| `settings.enabled` / `.schemas` | The settings editor (`/settings`) and the typed settings classes it shows; more may be added with `Settings::register()`. `false` drops the editor's route, menu entry and user-menu link; `Settings::get()` keeps working | `true` (`BASE_TENANT_SETTINGS_ENABLED`), `[]` |
 
 Everything below `settings` is a module section — same shape, own switch.
 

@@ -67,12 +67,14 @@ class DefaultMenus
                 ->permission('menus.update')
                 ->position(30);
 
-            $menu->item('features')
-                ->label('base-tenant::app.navigation.features')
-                ->icon('sparkles')
-                ->route('base-tenant.features.index')
-                ->permission('features.view')
-                ->position(35);
+            if (config('base-tenant.features.enabled', true)) {
+                $menu->item('features')
+                    ->label('base-tenant::app.navigation.features')
+                    ->icon('sparkles')
+                    ->route('base-tenant.features.index')
+                    ->permission('features.view')
+                    ->position(35);
+            }
 
             // Solo si el módulo está encendido: una entrada que lleva a una
             // ruta que no existe rompe el menú entero al construir la URL.
@@ -139,12 +141,14 @@ class DefaultMenus
                     ->position(37);
             }
 
-            $menu->item('settings')
-                ->label('base-tenant::app.navigation.settings')
-                ->icon('cog')
-                ->route('base-tenant.settings.index')
-                ->permission('settings.view')
-                ->position(38);
+            if (config('base-tenant.settings.enabled', true)) {
+                $menu->item('settings')
+                    ->label('base-tenant::app.navigation.settings')
+                    ->icon('cog')
+                    ->route('base-tenant.settings.index')
+                    ->permission('settings.view')
+                    ->position(38);
+            }
 
             $menu->item('activity')
                 ->label('base-tenant::app.navigation.activity')
