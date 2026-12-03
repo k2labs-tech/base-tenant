@@ -32,7 +32,7 @@ class InviteUserNotification extends Notification implements ShouldQueue
         ], false));
 
         return (new MailMessage)
-            ->subject(__('base-tenant::invitations.email_subject', ['app' => config('app.name')]))
+            ->subject(__('base-tenant::invitations.email_subject', ['account' => $this->accountName]))
             ->greeting(__('base-tenant::invitations.email_greeting'))
             ->line(__('base-tenant::invitations.email_line1', [
                 'inviter' => $this->inviterName,
