@@ -137,7 +137,7 @@ class InvitationService
         Notification::route('mail', $invite->email)
             ->notify(new InviteUserNotification(
                 $invite,
-                $invite->invitedBy->name ?? 'Admin',
+                $invite->invitedBy?->name,
                 $invite->account->name,
             ));
     }

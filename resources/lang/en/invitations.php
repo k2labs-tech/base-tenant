@@ -49,6 +49,7 @@ return [
 
     'email_subject' => 'You have been invited to join :account',
     'email_greeting' => 'Hello',
+    'inviter_fallback' => 'An administrator',
     'email_line1' => ':inviter has invited you to join :account on :app.',
     'email_action' => 'Accept invitation',
     'email_line2' => 'This invitation expires in :days days.',

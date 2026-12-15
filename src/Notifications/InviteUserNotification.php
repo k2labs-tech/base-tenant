@@ -16,7 +16,8 @@ class InviteUserNotification extends Notification implements ShouldQueue
 
     public function __construct(
         protected UserInvite $invite,
-        protected string $inviterName,
+        // Null when the person who sent it is gone; the mail then names no one
+        protected ?string $inviterName,
         protected string $accountName,
     ) {}
 
@@ -35,7 +36,7 @@ class InviteUserNotification extends Notification implements ShouldQueue
             ->subject(__('base-tenant::invitations.email_subject', ['app' => config('app.name')]))
             ->greeting(__('base-tenant::invitations.email_greeting'))
             ->line(__('base-tenant::invitations.email_line1', [
-                'inviter' => $this->inviterName,
+                'inviter' => $this->inviterName ?? __('base-tenant::invitations.inviter_fallback'),
                 'account' => $this->accountName,
                 'app' => config('app.name'),
             ]))

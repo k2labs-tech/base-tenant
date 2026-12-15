@@ -49,6 +49,7 @@ return [
 
     'email_subject' => 'Te han invitado a unirte a :account',
     'email_greeting' => 'Hola',
+    'inviter_fallback' => 'Un administrador',
     'email_line1' => ':inviter te ha invitado a unirte a :account en :app.',
     'email_action' => 'Aceptar invitación',
     'email_line2' => 'Esta invitación caduca en :days días.',
