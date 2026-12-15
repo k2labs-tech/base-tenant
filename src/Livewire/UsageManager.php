@@ -140,8 +140,8 @@ class UsageManager extends Component
 
             return [
                 'key' => $metric->key,
-                // La columna se llama `metric` para ordenar y `name` para
-                // buscar: se ordena por lo que se ve, que es el nombre.
+                // The column is called `metric` for sorting and `name` for
+                // searching: it sorts by what is shown, which is the name.
                 'metric' => $this->nameFor($metric),
                 'name' => $this->nameFor($metric),
                 'usage' => $reading['value'],

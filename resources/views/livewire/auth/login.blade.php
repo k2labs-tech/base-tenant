@@ -5,8 +5,8 @@
         </flux:callout>
     @endif
 
-    {{-- El error de un intento social vuelve al login, y sin esto se perdería
-         en silencio: la persona volvería a la misma pantalla sin saber por qué. --}}
+    {{-- A failed social attempt returns to the login, and without this it would be
+         lost silently: the person would be back on the same screen without knowing why. --}}
     @error('social')
         <flux:callout variant="danger" icon="exclamation-triangle" class="mb-6">
             <flux:callout.text>{{ $message }}</flux:callout.text>
@@ -16,9 +16,9 @@
     <x-base-tenant::social-buttons class="mb-6" />
 
     <form wire:submit="login" class="space-y-6">
-        {{-- El aviso de credenciales incorrectas y el de demasiados intentos
-             llegan bajo `form.email`, que es de donde Flux saca el nombre del
-             campo: atar esto a `email` a secas dejaría el formulario mudo. --}}
+        {{-- The wrong-credentials and too-many-attempts notices
+             arrive under `form.email`, which is where Flux takes the field
+             name from: tying this to plain `email` would leave the form silent. --}}
         <flux:input
             wire:model="form.email"
             type="email"
@@ -58,9 +58,9 @@
 
         <div class="space-y-3">
             @if($passkeysEnabled)
-                {{-- La ceremonia de aserción WebAuthn. El navegador ofrece lo
-                     que guarda para este origen: no hay usuario que pedir ni
-                     dirección que revelar. --}}
+                {{-- The WebAuthn assertion ceremony. The browser offers what
+                     it stores for this origin: there is no user to ask for and no
+                     address to reveal. --}}
                 <div
                     x-data="{
                         busy: false,

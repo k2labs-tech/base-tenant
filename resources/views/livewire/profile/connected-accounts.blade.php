@@ -1,7 +1,7 @@
 <div>
     @if($providers === [])
-        {{-- Sin proveedores configurados no hay nada que conectar. Enseñar una
-             lista vacía haría parecer que falta algo por hacer. --}}
+        {{-- With no providers configured there is nothing to connect. Showing an
+             empty list would make it look as if something was left to do. --}}
     @else
         <div class="space-y-1">
             <h3 class="text-sm font-semibold text-zinc-900 dark:text-white">
@@ -17,10 +17,10 @@
                 @php
                     $conectado = in_array($provider, $linked, true);
 
-                    // Quitar el último proveedor de quien nunca puso contraseña
-                    // dejaría una cuenta que nadie puede abrir: ni siquiera
-                    // restableciendo, porque restablecer necesita una
-                    // contraseña que restablecer.
+                    // Removing the last provider from someone who never set a password
+                    // would leave an account nobody can open: not even by
+                    // resetting, because resetting needs a
+                    // password to reset.
                     $ultimaPuerta = $conectado && ! $hasPassword && count($linked) === 1;
                 @endphp
 
@@ -62,8 +62,8 @@
             @endforeach
         </ul>
 
-        {{-- El botón deshabilitado sin explicación es exactamente lo que hace
-             que alguien escriba a soporte. --}}
+        {{-- A disabled button with no explanation is exactly what makes
+             someone write to support. --}}
         @if(! $hasPassword && count($linked) === 1)
             <p class="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
                 {{ __('base-tenant::social.errors.would_lock_out', [

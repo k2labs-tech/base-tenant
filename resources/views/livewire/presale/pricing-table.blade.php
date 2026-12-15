@@ -1,7 +1,7 @@
 <div class="space-y-6">
     @if($presale && $seatsLeft !== null)
-        {{-- El contador es el argumento entero de una pre-venta: sin él, una
-             oferta de fundador es una rebaja sin motivo. --}}
+        {{-- The counter is the whole argument of a presale: without it, a
+             founder offer is a discount with no reason. --}}
         <div @class([
             'flex items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm',
             'border-accent-200 bg-accent-50 text-accent-800 dark:border-accent-900 dark:bg-accent-950/40 dark:text-accent-200' => ! $soldOut,

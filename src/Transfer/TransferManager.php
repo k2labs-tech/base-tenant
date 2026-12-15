@@ -50,9 +50,9 @@ class TransferManager
             "`{$handler}` is not a declared import handler."
         );
 
-        // Las claves del mapeo son los campos; los valores son las columnas
-        // del fichero. Comparar contra los valores compara nombres de campo
-        // con nombres de columna, y no coincide nunca.
+        // The mapping's keys are the fields; the values are the file's
+        // columns. Comparing against the values compares field names
+        // with column names, and never matches.
         $mapped = array_keys(array_filter($mapping, fn (?string $heading): bool => (string) $heading !== ''));
 
         $missing = array_diff($import->required(), $mapped);

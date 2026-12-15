@@ -19,9 +19,9 @@
                 <li wire:key="file-{{ $file->id }}" class="group relative overflow-hidden rounded-xl border border-zinc-200 bg-white transition-colors hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700">
                     <div class="flex aspect-square items-center justify-center bg-zinc-50 dark:bg-zinc-950">
                         @if($file->isImage())
-                            {{-- La miniatura si ya está; si el job aún no ha
-                                 pasado, el original: enseñar un hueco mientras
-                                 tanto haría parecer que la subida falló. --}}
+                            {{-- The thumbnail if it is ready; if the job has not
+                                 run yet, the original: showing a gap in the
+                                 meantime would make the upload look failed. --}}
                             <img
                                 src="{{ $file->variantUrl('thumb') ?? $file->url() }}"
                                 alt="{{ $file->name }}"
@@ -42,8 +42,8 @@
                         </p>
                     </div>
 
-                    {{-- Las acciones se revelan al pasar el ratón, y siguen
-                         alcanzables con el teclado por el foco. --}}
+                    {{-- The actions are revealed on hover, and remain
+                         reachable from the keyboard through focus. --}}
                     <div class="absolute right-2 top-2 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
                         <flux:button
                             size="xs"

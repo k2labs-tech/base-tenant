@@ -1,10 +1,10 @@
 @props(['provider'])
 
 {{--
-    Las marcas van en su color: un botón de Google en gris no se reconoce como
-    un botón de Google, que es justo lo que hace que se pulse sin pensar. Son
-    los logotipos oficiales simplificados, en línea porque el paquete no
-    compila ni sirve assets.
+    Brands keep their colour: a grey Google button is not recognised as
+    a Google button, which is exactly what makes people click it without
+    thinking. These are the official logos, simplified, inline because the
+    package neither compiles nor serves assets.
 --}}
 @switch($provider)
     @case('google')

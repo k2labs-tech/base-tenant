@@ -1,7 +1,7 @@
 <div>
     @if($invited)
-        {{-- Quien llega por invitación se une a una cuenta que ya existe: sin
-             empresa que nombrar y con la dirección a la que se envió. --}}
+        {{-- Someone arriving by invitation joins an account that already exists: no
+             company to name, and with the address the invitation was sent to. --}}
         <flux:callout variant="secondary" icon="envelope-open" class="mb-6">
             <flux:callout.text>{{ __('base-tenant::invitations.register_invited', ['account' => $invitedTo]) }}</flux:callout.text>
         </flux:callout>

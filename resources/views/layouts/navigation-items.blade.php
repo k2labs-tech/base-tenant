@@ -2,14 +2,14 @@
     use Base\Tenant\Facades\Menu;
     use Base\Tenant\Menu\SidebarGroups;
 
-    // Icono por sección de `base-tenant.menu.default_menus`. No es decoración:
-    // `flux:sidebar.group` sólo emite el desplegable al vuelo —lo único visible
-    // con la barra plegada— cuando el grupo trae icono. Una sección sin icono
-    // desaparece por completo al plegar, así que siempre hay uno de reserva.
+    // One icon per section of `base-tenant.menu.default_menus`. It is not decoration:
+    // `flux:sidebar.group` only renders the flyout dropdown (the only thing visible
+    // with the sidebar collapsed) when the group has an icon. A section without an icon
+    // disappears completely when collapsed, so there is always a fallback one.
     $iconosDeSeccion = [
-        // Rejilla de paneles: el área de trabajo, donde vive el día a día.
+        // Grid of panels: the workspace, where the day-to-day lives.
         'main' => 'squares-2x2',
-        // El mismo engranaje que el menú de usuario usa para los ajustes.
+        // The same cog the user menu uses for settings.
         'settings' => 'cog-6-tooth',
     ];
 
@@ -69,11 +69,11 @@
     });
 </script>
 
-{{-- Un contador que baja sin recargar: cualquier componente puede lanzar
-     `menu-badges-refresh` (p. ej. `$this->dispatch('menu-badges-refresh')`
-     tras completar una tarea) y la barra pide los números de nuevo. Sólo
-     actualiza los contadores que ya se ven; uno que aparece de cero llega con
-     la siguiente navegación. --}}
+{{-- A counter that goes down without reloading: any component can dispatch
+     `menu-badges-refresh` (e.g. `$this->dispatch('menu-badges-refresh')`
+     after completing a task) and the sidebar fetches the numbers again. It only
+     updates the counters already shown; one that appears from zero arrives with
+     the next navigation. --}}
 <script data-navigate-once>
     window.addEventListener('menu-badges-refresh', () => {
         clearTimeout(window.__baseTenantMenuBadges);

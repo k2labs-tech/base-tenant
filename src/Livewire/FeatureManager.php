@@ -28,13 +28,13 @@ use Livewire\Component;
 #[Layout('base-tenant::layouts.app')]
 class FeatureManager extends Component
 {
-    // Alias porque `resetFilters()` se amplía aquí con el ámbito, y `parent::`
-    // no serviría: un trait se aplana dentro de la clase.
+    // Aliased because `resetFilters()` is extended here with the scope, and
+    // `parent::` would not work: a trait is flattened into the class.
     use InteractsWithTable {
         resetFilters as protected resetTableFilters;
     }
 
-    /** `global` para lo que dicta el plan, `account` para lo sobrescrito. */
+    /** `global` for what the plan dictates, `account` for what is overridden. */
     #[Url(except: '')]
     public string $filterScope = '';
 
@@ -47,9 +47,9 @@ class FeatureManager extends Component
     public string $expiresAt = '';
 
     /**
-     * Memoria de un solo pintado: la tabla y las cifras de la cabecera piden lo
-     * mismo, y Livewire construye el componente de nuevo en cada petición, así
-     * que esto no sobrevive a nada que pudiera quedarse rancio entre peticiones.
+     * Single-render memo: the table and the header figures ask for the
+     * same thing, and Livewire rebuilds the component on every request, so
+     * this never outlives anything that could go stale between requests.
      *
      * @var Collection<int, array<string, mixed>>|null
      */
@@ -81,9 +81,9 @@ class FeatureManager extends Component
             'rowPadding' => $this->densityClasses(),
             'summary' => $this->summary(),
 
-            // La columna de caducidad solo aparece si alguna fila tiene algo
-            // que poner en ella: una columna entera de guiones ocupa ancho y
-            // no informa de nada.
+            // The expiry column only shows if some row has something
+            // to put in it: a whole column of dashes takes up width and
+            // tells nothing.
             'showsExpiry' => $features->contains(
                 fn (array $feature): bool => $feature['expires_at'] !== null || $feature['overridden']
             ),
@@ -91,8 +91,8 @@ class FeatureManager extends Component
     }
 
     /**
-     * Las cifras de la cabecera, contadas sobre el catálogo entero y no sobre
-     * lo que dejan ver los filtros.
+     * The header figures, counted over the whole catalogue and not over
+     * what the filters let through.
      *
      * @return array<string, int>
      */
@@ -103,8 +103,8 @@ class FeatureManager extends Component
         return [
             'total' => $catalogue->count(),
             'overridden' => $catalogue->where('overridden', true)->count(),
-            // Una sobrescritura con fecha se apaga sola: llegado el día la
-            // cuenta vuelve a lo que diga el plan sin que nadie toque nada.
+            // A dated override switches itself off: on that day the
+            // account goes back to whatever the plan says without anyone touching anything.
             'expiring' => $catalogue->filter(
                 fn (array $row): bool => $row['overridden'] && $row['expires_at'] !== null
             )->count(),
@@ -230,7 +230,7 @@ class FeatureManager extends Component
     }
 
     /**
-     * El catálogo ya filtrado y ordenado, que es lo que pinta la tabla.
+     * The catalogue already filtered and sorted, which is what the table renders.
      *
      * @return Collection<int, array<string, mixed>>
      */
@@ -243,9 +243,9 @@ class FeatureManager extends Component
      * Every feature the plan defines, plus any override the account carries for
      * a feature the plan does not mention.
      *
-     * Se memoriza porque lo piden dos: la tabla y las cifras de la cabecera.
-     * Sin memoria, cada pintado consultaría las sobrescrituras dos veces para
-     * responder lo mismo.
+     * Memoised because two callers ask for it: the table and the header figures.
+     * Without the memo, each render would query the overrides twice to
+     * get the same answer.
      *
      * @return Collection<int, array<string, mixed>>
      */
@@ -285,8 +285,8 @@ class FeatureManager extends Component
     }
 
     /**
-     * La búsqueda mira clave y nombre traducido, y el ámbito separa lo que
-     * dicta el plan de lo que se sobrescribió para esta cuenta.
+     * The search looks at the key and the translated name, and the scope
+     * separates what the plan dictates from what was overridden for this account.
      *
      * @param  Collection<int, array<string, mixed>>  $rows
      * @return Collection<int, array<string, mixed>>
@@ -307,9 +307,9 @@ class FeatureManager extends Component
     }
 
     /**
-     * El nombre traducido, o la propia clave cuando no hay traducción: la clave
-     * construida no la puede comprobar `TranslationKeysTest`, así que el
-     * respaldo tiene que estar aquí y no depender de que exista.
+     * The translated name, or the key itself when there is no translation: the
+     * built key cannot be checked by `TranslationKeysTest`, so the
+     * fallback has to live here and not depend on the translation existing.
      */
     protected function nameFor(string $key): string
     {
@@ -330,9 +330,9 @@ class FeatureManager extends Component
     }
 
     /**
-     * Cualquier escritura invalida la memoria: el pintado que sigue a guardar
-     * ocurre en la misma petición, y servirle el catálogo de antes enseñaría el
-     * valor viejo justo después de cambiarlo.
+     * Any write invalidates the memo: the render that follows a save
+     * happens in the same request, and serving it the previous catalogue would
+     * show the old value right after changing it.
      */
     protected function forgetCatalogue(): void
     {

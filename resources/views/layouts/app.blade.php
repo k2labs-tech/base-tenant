@@ -12,16 +12,16 @@
 
     @livewireStyles
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    {{-- Aplica el tema guardado antes del primer pintado: sin esto la página
-         parpadea en claro antes de virar a oscuro. --}}
+    {{-- Applies the saved theme before the first paint: without this the page
+         flashes light before switching to dark. --}}
     @fluxAppearance
 </head>
 <body class="min-h-screen font-sans antialiased bg-white text-zinc-900 dark:bg-zinc-900 dark:text-white">
     <flux:toast />
 
-    {{-- `collapsible` sin valor equivale a `collapsible="true"`: cajón en móvil
-         y plegado a iconos en escritorio. Flux se encarga de recordar el estado
-         de escritorio entre visitas. --}}
+    {{-- `collapsible` with no value equals `collapsible="true"`: a drawer on mobile
+         and collapsed to icons on desktop. Flux takes care of remembering the
+         desktop state between visits. --}}
     <flux:sidebar sticky collapsible class="border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-950">
         <flux:sidebar.header>
             <flux:sidebar.brand :href="route('base-tenant.dashboard')" :name="config('app.name', 'Laravel')" wire:navigate>
@@ -44,10 +44,10 @@
     <flux:header sticky class="border-b border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-900">
         <flux:sidebar.toggle class="lg:hidden" icon="bars-2" />
 
-        {{-- Las migas salen del menú: una entrada que se oculte por permiso o
-             por feature desaparece también de aquí, sin mantener una segunda
-             lista. En móvil se ocultan, donde no caben y el título de la
-             pantalla ya dice dónde estás. --}}
+        {{-- The breadcrumbs come from the menu: an entry hidden by permission or
+             by feature also disappears from here, without keeping a second
+             list. They are hidden on mobile, where they do not fit and the
+             screen title already says where you are. --}}
         @php($rastro = Base\Tenant\Facades\Menu::trail(Auth::user()))
 
         @if($rastro !== [])
@@ -70,11 +70,11 @@
     </flux:header>
 
     <flux:main container>
-        {{-- El banner vive dentro de `flux:main` a propósito: `flux.css` monta
-             la rejilla del armazón sobre los hijos directos del `body` y sólo
-             conoce las áreas `header`, `sidebar`, `main`, `footer` y `aside`.
-             Un hijo suelto entre la cabecera y el contenido se colocaría solo y
-             rompería la rejilla. --}}
+        {{-- The banner lives inside `flux:main` on purpose: `flux.css` builds
+             the shell grid on the direct children of `body` and only
+             knows the `header`, `sidebar`, `main`, `footer` and `aside` areas.
+             A loose child between the header and the content would place itself
+             and break the grid. --}}
         @impersonating
             <flux:callout variant="warning" icon="exclamation-triangle" inline class="mb-6">
                 <flux:callout.text>
@@ -89,9 +89,9 @@
             </flux:callout>
         @endImpersonating
 
-        {{-- Los redirects del paquete dejan su aviso en `status` o `error`.
-             Sin este bloque la persona aterriza sin saber si lo que hizo
-             funcionó. --}}
+        {{-- The package's redirects leave their notice in `status` or `error`.
+             Without this block the person lands without knowing whether what
+             they did worked. --}}
         @if(session('status'))
             <flux:callout variant="success" icon="check-circle" inline class="mb-6">
                 <flux:callout.text>{{ session('status') }}</flux:callout.text>
@@ -110,9 +110,9 @@
     @livewireScripts
     @fluxScripts
 
-    {{-- Los componentes que traen su propio JavaScript lo empujan
-         aquí. Sin esta pila, un `@push('scripts')` se pierde sin
-         avisar y el componente queda inerte en la página. --}}
+    {{-- Components that ship their own JavaScript push it
+         here. Without this stack, a `@push('scripts')` is lost
+         silently and the component sits inert on the page. --}}
     @stack('scripts')
 </body>
 </html>

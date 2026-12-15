@@ -20,15 +20,15 @@ use Livewire\Component;
 #[Layout('base-tenant::layouts.app')]
 class AccountManager extends Component
 {
-    // Alias porque `resetFilters()` se amplía aquí con la suscripción, y
-    // `parent::` no serviría: un trait se aplana dentro de la clase.
+    // Aliased because `resetFilters()` is extended here with the subscription, and
+    // `parent::` would not work: a trait is flattened into the class.
     use InteractsWithTable {
         resetFilters as protected resetTableFilters;
     }
 
     public ?Account $deletingAccount = null;
 
-    /** Uno de `active`, `trialing` o `none`; cualquier otra cosa no filtra. */
+    /** One of `active`, `trialing` or `none`; anything else does not filter. */
     #[Url(except: '')]
     public string $filterSubscription = '';
 
@@ -54,9 +54,9 @@ class AccountManager extends Component
     }
 
     /**
-     * Las cifras de la cabecera. Se cuentan sobre el alcance de la pantalla, no
-     * sobre la página: quien mira quiere saber cuántas cuentas alcanza, no
-     * cuántas está viendo ahora mismo.
+     * The header figures. They are counted over the screen's scope, not
+     * over the page: the viewer wants to know how many accounts they reach, not
+     * how many they are looking at right now.
      *
      * @return array<string, int>
      */
@@ -118,9 +118,9 @@ class AccountManager extends Component
      */
     protected function sortableColumns(): array
     {
-        // `users_count` entra porque el `withCount('users')` ya estaba en la
-        // consulta antes de tocarla: ordenar por él no añade ninguna subconsulta
-        // que no se estuviera pagando ya.
+        // `users_count` is allowed because the `withCount('users')` was already in
+        // the query before it was touched: sorting by it adds no subquery
+        // that was not already being paid for.
         return ['name', 'email', 'created_at', 'users_count'];
     }
 
@@ -150,8 +150,8 @@ class AccountManager extends Component
                 $query->whereIn('id', $user->accounts()->pluck('accounts.id'));
             })
             ->withCount('users')
-            // `owner` se precarga porque ahora es una columna: sin esto la
-            // tabla dispara una consulta por fila para pintar el mismo dato.
+            // `owner` is eager loaded because it is now a column: without this the
+            // table fires one query per row to render the same data.
             ->with(['subscriptions', 'owner'])
             ->when($this->search, function (Builder $query): void {
                 $query->where(function (Builder $query): void {
@@ -166,9 +166,9 @@ class AccountManager extends Component
     }
 
     /**
-     * El orden importa: el scope `active()` de Cashier también recoge las
-     * suscripciones en prueba, así que «activa» tiene que excluirlas a mano o
-     * las dos opciones devolverían lo mismo y el filtro no separaría nada.
+     * Order matters: Cashier's `active()` scope also picks up trialing
+     * subscriptions, so "active" has to exclude them by hand or both
+     * options would return the same thing and the filter would separate nothing.
      */
     protected function applySubscriptionFilter(Builder $query): void
     {

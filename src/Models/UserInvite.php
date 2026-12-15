@@ -64,8 +64,8 @@ class UserInvite extends Model
     }
 
     /**
-     * Caducada es solo la que nadie aceptó: una invitación aceptada hace meses
-     * también tiene la fecha pasada, y no es lo mismo.
+     * Expired means only the ones nobody accepted: an invitation accepted months
+     * ago also has a past date, and that is not the same thing.
      */
     public function scopeExpired(Builder $query): Builder
     {

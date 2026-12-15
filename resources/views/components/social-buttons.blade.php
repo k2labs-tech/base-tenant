@@ -6,9 +6,9 @@
 
 @if($providers !== [])
     <div class="space-y-3">
-        {{-- El separador va encima de los botones y no debajo: quien llega a
-             esta pantalla con cuenta de Google no debería tener que leer el
-             formulario entero para descubrir que no le hace falta. --}}
+        {{-- The divider goes above the buttons, not below: someone who reaches
+             this screen with a Google account should not have to read the
+             whole form to find out they do not need it. --}}
         <div class="flex items-center gap-3">
             <div class="h-px flex-1 bg-zinc-200 dark:bg-zinc-800"></div>
             <span class="text-xs uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
@@ -18,9 +18,9 @@
         </div>
 
         @php
-            // Clases literales: Tailwind lee el código fuente, y una clase
-            // construida en tiempo de ejecución no aparece en ningún fichero,
-            // así que nunca se compila y la rejilla no se aplica.
+            // Literal classes: Tailwind reads the source code, and a class
+            // built at runtime does not appear in any file,
+            // so it is never compiled and the grid is not applied.
             $grid = match (count($providers)) {
                 1 => 'grid gap-2',
                 2 => 'grid gap-2 sm:grid-cols-2',

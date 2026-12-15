@@ -27,8 +27,8 @@
             <flux:error name="accepted" />
 
             <div class="flex items-center justify-between gap-3">
-                {{-- Salir tiene que seguir siendo posible: obligar a aceptar
-                     sin dejar irse no es un consentimiento. --}}
+                {{-- Leaving has to remain possible: forcing acceptance
+                     without letting people leave is not consent. --}}
                 <flux:link href="{{ route('base-tenant.logout') }}" variant="subtle" class="text-sm">
                     {{ __('base-tenant::gdpr.terms_decline') }}
                 </flux:link>

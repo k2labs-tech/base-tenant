@@ -15,10 +15,10 @@
                 {{ __('base-tenant::plans.upgrade_message') }}
             </p>
 
-            {{-- La ruta de facturación sólo existe con las suscripciones
-                 activadas. Sin ese guard, la pantalla a la que redirige
-                 `HasFeature` cuando falta una feature de plan devuelve 500 en
-                 toda instalación que venda sus planes fuera del producto. --}}
+            {{-- The billing route only exists with subscriptions
+                 enabled. Without that guard, the screen `HasFeature` redirects to
+                 when a plan feature is missing returns a 500 on
+                 every installation that sells its plans outside the product. --}}
             @if (Route::has('base-tenant.billing'))
                 <a href="{{ route('base-tenant.billing') }}" class="inline-flex items-center justify-center px-6 py-3 bg-accent-600 text-white font-medium rounded-lg hover:bg-accent-700 transition-colors">
                     {{ __('base-tenant::plans.upgrade_action') }}
