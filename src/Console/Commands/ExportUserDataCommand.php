@@ -54,9 +54,9 @@ class ExportUserDataCommand extends Command
         $model = config('base-tenant.models.user', User::class);
         $needle = (string) $this->argument('user');
 
-        // Una dirección es una dirección y lo demás es una clave: comparar una
-        // columna uuid con un correo es un error en PostgreSQL, no una
-        // búsqueda sin resultados.
+        // An address is an address and anything else is a key: comparing a
+        // uuid column with an email is an error in PostgreSQL, not a
+        // search with no results.
         $user = str_contains($needle, '@')
             ? $model::query()->where('email', $needle)->first()
             : $this->findByKey($model, $needle);

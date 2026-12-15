@@ -50,10 +50,10 @@ class MakeModuleCommand extends Command
 
     public function handle(): int
     {
-        // Artisan resuelve el comando una vez y lo reutiliza, así que el plan
-        // de una ejecución sobrevive a la siguiente: sin este reinicio, una
-        // segunda pasada vuelve a escribir los ficheros que la primera había
-        // decidido no tocar.
+        // Artisan resolves the command once and reuses it, so the plan
+        // from one run survives into the next: without this reset, a
+        // second pass writes again the files the first one had
+        // decided not to touch.
         $this->planned = [];
         $this->skipped = [];
 

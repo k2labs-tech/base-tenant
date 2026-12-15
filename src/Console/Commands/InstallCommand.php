@@ -1086,7 +1086,7 @@ class InstallCommand extends Command
     }
 
     /**
-     * Conecta el app.css de la aplicación con el tema y las vistas del paquete.
+     * Wires the application's app.css to the package's theme and views.
      */
     protected function updateAppCss(): void
     {
