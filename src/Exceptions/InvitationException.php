@@ -18,4 +18,13 @@ class InvitationException extends RuntimeException
     {
         return new self(__('base-tenant::invitations.for_another_address'));
     }
+
+    /**
+     * Refused by a rule of the product, which gives its own reason: see
+     * `InvitationAccepting`.
+     */
+    public static function refused(string $reason): self
+    {
+        return new self($reason);
+    }
 }
