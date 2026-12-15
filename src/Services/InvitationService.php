@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Base\Tenant\Services;
 
+use Base\Tenant\Events\InvitationAccepting;
 use Base\Tenant\Exceptions\DomainNotAllowedException;
 use Base\Tenant\Exceptions\InvitationException;
 use Base\Tenant\Facades\Security;
@@ -157,6 +158,8 @@ class InvitationService
 
         static::ensureEmailAllowed($user->email, $invite->account);
 
+        static::ensureAcceptable($invite, $user);
+
         $invite->update(['accepted_at' => now()]);
 
         $user->accounts()->syncWithoutDetaching([$invite->account_id]);
@@ -176,6 +179,19 @@ class InvitationService
         Tenant::runFor($invite->account_id, function () use ($user, $invite): void {
             $user->assignRole($invite->role);
         });
+    }
+
+    /**
+     * Gives the product's own rules a say before the invitation is accepted:
+     * a listener of `InvitationAccepting` refuses by throwing. Called with no
+     * user while a newcomer registers, so the refusal comes before the
+     * account is created rather than leaving them signed in to nothing.
+     *
+     * @throws InvitationException when a listener refuses the invitation
+     */
+    public static function ensureAcceptable(UserInvite $invite, ?User $user = null): void
+    {
+        event(new InvitationAccepting($invite, $user));
     }
 
     /**

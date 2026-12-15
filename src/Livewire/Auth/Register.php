@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Base\Tenant\Livewire\Auth;
 
+use Base\Tenant\Exceptions\InvitationException;
 use Base\Tenant\Facades\Presale as PresaleFacade;
 use Base\Tenant\Livewire\Attributes\GuestLayout;
 use Base\Tenant\Models\User;
@@ -150,6 +151,16 @@ class Register extends Component
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'in:'.mb_strtolower($invite->email), 'unique:'.tenant_user_model()],
             'password' => ['required', 'string', 'confirmed', Rules\Password::defaults()],
         ]);
+
+        // Asked before the user exists: refused afterwards, the newcomer would
+        // be signed in to no account at all.
+        try {
+            InvitationService::ensureAcceptable($invite);
+        } catch (InvitationException $exception) {
+            $this->addError('email', $exception->getMessage());
+
+            return;
+        }
 
         $validated['password'] = Hash::make($validated['password']);
 
