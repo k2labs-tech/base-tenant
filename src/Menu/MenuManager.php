@@ -151,11 +151,11 @@ class MenuManager
      * stamp the cache keys are built from.
      */
     /**
-     * El rastro hasta la entrada activa: sección, padres y entrada.
+     * The trail to the active entry: section, parents and entry.
      *
-     * Sale del mismo árbol que pinta la barra lateral, así que no hay una
-     * segunda lista que mantener sincronizada — y una entrada que se oculte por
-     * permiso o por feature desaparece también de las migas, sin hacer nada.
+     * It comes from the same tree that renders the sidebar, so there is no
+     * second list to keep in sync — and an entry hidden by permission or
+     * by feature also disappears from the breadcrumbs, with nothing extra to do.
      *
      * @return array<int, array{title: string, href: string|null}>
      */

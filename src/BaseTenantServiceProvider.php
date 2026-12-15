@@ -241,9 +241,9 @@ class BaseTenantServiceProvider extends ServiceProvider
         // Package views are loaded via namespace: base-tenant::xxx
         // For customization, extend Livewire components or use Blade slots.
 
-        // No hay assets que publicar: el paquete no compila nada. Los estilos
-        // los construye la aplicación anfitriona, que importa el tema y apunta
-        // sus `@source` a estas vistas. Ver `docs/FRONTEND.md`.
+        // There are no assets to publish: the package compiles nothing. The styles
+        // are built by the host application, which imports the theme and points
+        // its `@source` at these views. See `docs/FRONTEND.md`.
 
         $this->publishes([
             __DIR__.'/../resources/lang' => lang_path(),
@@ -466,8 +466,8 @@ class BaseTenantServiceProvider extends ServiceProvider
             $router->pushMiddlewareToGroup('web', EnsurePasswordChanged::class);
         }
 
-        // Solo con una versión puesta: sin ella el middleware no tendría nada
-        // contra lo que comparar y correría en cada petición para no hacer nada.
+        // Only when a version is set: without one the middleware would have nothing
+        // to compare against and would run on every request to do nothing.
         if (Module::enabled(Module::GDPR) && config('base-tenant.gdpr.terms_version')) {
             $router->pushMiddlewareToGroup('web', EnsureTermsAccepted::class);
         }

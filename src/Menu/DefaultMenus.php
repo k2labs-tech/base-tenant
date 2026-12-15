@@ -76,8 +76,8 @@ class DefaultMenus
                     ->position(35);
             }
 
-            // Solo si el módulo está encendido: una entrada que lleva a una
-            // ruta que no existe rompe el menú entero al construir la URL.
+            // Only if the module is enabled: an entry that leads to a
+            // route that does not exist breaks the whole menu when building the URL.
             if (Module::enabled(Module::METERING)) {
                 $menu->item('usage')
                     ->label('base-tenant::app.navigation.usage')

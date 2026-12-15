@@ -67,9 +67,9 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
 
-            // Sin el cast llega como 1 y como '0', y `'0'` es una cadena no
-            // vacía: cualquier comprobación escrita sin `(bool)` daría por
-            // administrador de plataforma a quien no lo es.
+            // Without the cast it arrives as 1 and as '0', and `'0'` is a non-empty
+            // string: any check written without `(bool)` would treat someone who
+            // is not a platform administrator as one.
             'is_admin' => 'boolean',
             'must_change_password' => 'boolean',
             'accessed_at' => 'datetime',
