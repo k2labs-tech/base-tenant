@@ -1,7 +1,7 @@
 <div>
     @if(! $metered)
-        {{-- Sin métrica de almacenamiento no hay nada que enseñar. Pintar
-             «0 de ∞» ocuparía sitio para no decir nada. --}}
+        {{-- Without a storage metric there is nothing to show. Rendering
+             "0 of ∞" would take up space to say nothing. --}}
     @else
         @php
             $level = match (true) {

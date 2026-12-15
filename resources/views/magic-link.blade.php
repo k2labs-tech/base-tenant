@@ -17,9 +17,9 @@
                 <flux:subheading>{{ __('base-tenant::passwordless.confirm_body') }}</flux:subheading>
             </div>
 
-            {{-- Un formulario y no un enlace: el GET del correo lo siguen los
-                 escáneres antes de que la persona pulse nada, y un enlace gastado
-                 ahí es un enlace que nunca le funciona a ella. --}}
+            {{-- A form and not a link: email scanners follow the GET
+                 before the person clicks anything, and a link used up
+                 there is a link that never works for them. --}}
             <form method="POST" action="{{ route('base-tenant.magic-link.consume', ['token' => $token]) }}" class="flex flex-col gap-4">
                 @csrf
 

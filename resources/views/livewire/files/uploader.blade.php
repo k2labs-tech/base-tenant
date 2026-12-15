@@ -1,6 +1,6 @@
 @php
-    // Lo que la zona necesita saber en el navegador. Todo esto es orientativo:
-    // el servidor lo vuelve a comprobar contra los bytes que llegan.
+    // What the drop zone needs to know in the browser. All of this is advisory:
+    // the server checks it again against the bytes that arrive.
     $config = [
         'collection' => $collection,
         'fileableType' => $fileableType,
@@ -50,8 +50,8 @@
         </p>
     </label>
 
-    {{-- Una fila por fichero en vuelo, con su barra y su fallo propio: un
-         error global no dice cuál de los seis falló ni deja reintentarlo. --}}
+    {{-- One row per file in flight, with its own bar and its own failure: a
+         global error does not say which of the six failed nor lets you retry it. --}}
     <template x-if="queue.length">
         <ul class="divide-y divide-zinc-100 overflow-hidden rounded-lg border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
             <template x-for="item in queue" :key="item.id">
@@ -87,11 +87,11 @@
     </template>
 </div>
 
-{{-- `@assets` y no `@push('scripts')`: una pila sólo llega a la página en
-     una carga completa, así que un subidor que aparece después (en un modal
-     que abre una acción de Livewire, tras un paso de un formulario) no
-     encontraba `baseTenantUploader`. Livewire manda los assets en cualquier
-     render, una vez por página y antes de aplicar el morph. --}}
+{{-- `@assets` and not `@push('scripts')`: a stack only reaches the page on
+     a full load, so an uploader that appears later (in a modal
+     opened by a Livewire action, after a form step) could not
+     find `baseTenantUploader`. Livewire sends assets on any
+     render, once per page and before applying the morph. --}}
 @assets
     <script>
         function baseTenantUploader(config) {
@@ -100,9 +100,9 @@
                 queue: [],
                 active: 0,
 
-                // Tres a la vez. Una sola conexión desaprovecha el ancho de
-                // banda en ficheros grandes; abrir una por fichero satura la
-                // subida y las hace competir entre ellas.
+                // Three at a time. A single connection wastes bandwidth
+                // on large files; opening one per file saturates the
+                // upload and makes them compete with each other.
                 concurrency: 3,
 
                 add(fileList) {
@@ -184,16 +184,16 @@
 
                         this.$wire.uploaded(stored.id);
 
-                        // Se va sola al terminar: una lista que solo crece
-                        // acaba tapando la zona de soltar.
+                        // Removes itself when done: a list that only grows
+                        // ends up covering the drop zone.
                         setTimeout(() => {
                             this.queue = this.queue.filter((queued) => queued.id !== item.id);
                         }, 1500);
                     } catch (error) {
-                        // Tres intentos con espera creciente: un corte de red
-                        // en mitad de una subida larga es lo normal, no una
-                        // excepción, y volver a empezar a mano es peor que
-                        // esperar dos segundos.
+                        // Three attempts with increasing delay: a network drop
+                        // in the middle of a long upload is normal, not an
+                        // exception, and starting over by hand is worse than
+                        // waiting two seconds.
                         if (item.attempts < 2 && error.retryable !== false) {
                             item.attempts++;
                             item.progress = 0;
@@ -218,9 +218,9 @@
                             request.setRequestHeader(header, value);
                         }
 
-                        // El progreso viene de la subida, no de la respuesta:
-                        // sin esto la barra salta de 0 a 100 y no informa de
-                        // nada durante el minuto que dura.
+                        // Progress comes from the upload, not the response:
+                        // without this the bar jumps from 0 to 100 and says
+                        // nothing during the minute it takes.
                         request.upload.onprogress = (event) => {
                             if (event.lengthComputable) {
                                 item.progress = Math.round((event.loaded / event.total) * 95);
@@ -253,9 +253,9 @@
                     if (! response.ok) {
                         const error = new Error(payload.message || `HTTP ${response.status}`);
 
-                        // Un 4xx no mejora repitiéndolo: el fichero es
-                        // demasiado grande, o del tipo que no se acepta, o
-                        // la cuota está llena.
+                        // A 4xx does not improve by retrying: the file is
+                        // too large, or of a type that is not accepted, or
+                        // the quota is full.
                         error.retryable = response.status >= 500;
 
                         throw error;
