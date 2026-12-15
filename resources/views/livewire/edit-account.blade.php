@@ -151,7 +151,7 @@
 
                         <div class="flex flex-wrap items-center justify-end gap-1">
                             @foreach($accountUser->roles as $role)
-                                <flux:badge size="sm">{{ $role->name }}</flux:badge>
+                                <flux:badge size="sm">{{ $role->label }}</flux:badge>
                             @endforeach
                         </div>
                     </div>
