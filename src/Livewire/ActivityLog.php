@@ -23,8 +23,8 @@ use Throwable;
 #[Layout('base-tenant::layouts.app')]
 class ActivityLog extends Component
 {
-    // Alias porque `resetFilters()` se amplía aquí con cuatro filtros más, y
-    // `parent::` no serviría: un trait se aplana dentro de la clase.
+    // Aliased because `resetFilters()` is extended here with four more filters, and
+    // `parent::` would not work: a trait is flattened into the class.
     use InteractsWithTable {
         resetFilters as protected resetTableFilters;
     }
@@ -35,7 +35,7 @@ class ActivityLog extends Component
     #[Url(except: '')]
     public string $filterUser = '';
 
-    /** Fechas `Y-m-d` tal como las escribe un `input[type=date]`. */
+    /** `Y-m-d` dates, as an `input[type=date]` writes them. */
     #[Url(except: '')]
     public string $filterFrom = '';
 
@@ -103,9 +103,9 @@ class ActivityLog extends Component
             'actions' => $this->baseQuery()->distinct()->pluck('action'),
             'causers' => $this->causers(),
             'activeFilterCount' => $this->activeFilterCount(),
-            // Sin orden pedido manda el de por defecto, que aquí es
-            // descendente: la cabecera tiene que pintar esa flecha y no la de
-            // `sortDirection`, que sigue en su 'asc' inicial.
+            // With no requested sort the default one applies, which here is
+            // descending: the header has to draw that arrow and not the one for
+            // `sortDirection`, which is still at its initial 'asc'.
             'effectiveDirection' => $this->sortBy === null ? 'desc' : $this->sortDirection,
             'density' => $this->resolvedDensity(),
             'rowPadding' => $this->densityClasses(),
@@ -114,9 +114,9 @@ class ActivityLog extends Component
     }
 
     /**
-     * El recuento de la cabecera: cuántas entradas alcanza quien mira, sin
-     * filtros. Repite el alcance de `baseQuery()` a propósito, porque esa lleva
-     * los filtros puestos y el recuento tiene que ser el del total.
+     * The header count: how many entries the viewer can reach, without
+     * filters. It repeats the scope of `baseQuery()` on purpose, because that one
+     * carries the active filters and the count has to be the total.
      *
      * @return array<string, int>
      */
@@ -129,7 +129,7 @@ class ActivityLog extends Component
         ];
     }
 
-    /** Cuántos filtros hay puestos, para el contador del desplegable. */
+    /** How many filters are set, for the dropdown's counter. */
     protected function activeFilterCount(): int
     {
         return count(array_filter([
@@ -141,8 +141,8 @@ class ActivityLog extends Component
     }
 
     /**
-     * Un registro de actividad se lee de lo más nuevo a lo más viejo, así que
-     * el orden por defecto es descendente y no el ascendente del trait.
+     * An activity log reads from newest to oldest, so the default
+     * sort is descending and not the trait's ascending one.
      */
     protected function activities(): LengthAwarePaginator
     {
@@ -152,9 +152,9 @@ class ActivityLog extends Component
     }
 
     /**
-     * Quienes aparecen como autores, para el desplegable. Sale de la consulta
-     * sin filtrar por usuario: si saliera de la página visible, filtrar por
-     * alguien lo dejaría como única opción y no se podría volver atrás.
+     * Who appears as authors, for the dropdown. It comes from the query
+     * without the user filter: if it came from the visible page, filtering by
+     * someone would leave them as the only option and there would be no way back.
      *
      * @return Collection<int, User>
      */
@@ -177,8 +177,8 @@ class ActivityLog extends Component
      * opt out of it explicitly.
      */
     /**
-     * Los filtros llegan de la petición, y una columna de fecha comparada con
-     * algo que no lo es da error en PostgreSQL en vez de lista vacía.
+     * The filters come from the request, and a date column compared with
+     * something that is not a date errors in PostgreSQL instead of returning an empty list.
      */
     protected function esFecha(string $valor): bool
     {
@@ -200,9 +200,9 @@ class ActivityLog extends Component
         return ActivityLogModel::query()
             ->when(Auth::user()->isSuperAdmin(), fn (Builder $query): Builder => $query->acrossAccounts())
             ->when($this->filterAction, fn (Builder $query): Builder => $query->where('action', $this->filterAction))
-            // Sólo si el valor puede ser una clave: comparar una columna uuid
-            // con cualquier otra cosa es un error en PostgreSQL, no una lista
-            // vacía, y el valor viene de la petición.
+            // Only if the value can be a key: comparing a uuid column
+            // with anything else is an error in PostgreSQL, not an empty
+            // list, and the value comes from the request.
             ->when(
                 Str::isUuid($this->filterUser),
                 fn (Builder $query): Builder => $query->where('causer_id', $this->filterUser)
@@ -211,8 +211,8 @@ class ActivityLog extends Component
                 $this->esFecha($this->filterFrom),
                 fn (Builder $query): Builder => $query->where('created_at', '>=', $this->filterFrom.' 00:00:00')
             )
-            // Hasta el final del día: con `<= 'Y-m-d'` una entrada de esa tarde
-            // se quedaría fuera y parecería que ese día no pasó nada.
+            // Up to the end of the day: with `<= 'Y-m-d'` an entry from that afternoon
+            // would be left out and it would look as if nothing happened that day.
             ->when(
                 $this->esFecha($this->filterUntil),
                 fn (Builder $query): Builder => $query->where('created_at', '<=', $this->filterUntil.' 23:59:59')

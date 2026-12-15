@@ -48,9 +48,9 @@ class Register extends Component
 
     public function mount(): void
     {
-        // Durante la pre-venta el registro estándar está cerrado: dejar el
-        // formulario en pie y rechazar al enviarlo desperdicia el rato que la
-        // persona ha pasado rellenándolo.
+        // During the presale the standard registration is closed: leaving the
+        // form up and rejecting it on submit wastes the time the
+        // person spent filling it in.
         if (PresaleFacade::registrationClosed()) {
             $this->redirect(Home::routeOrHome('base-tenant.home'), navigate: false);
         }
@@ -69,9 +69,9 @@ class Register extends Component
      */
     public function register(): void
     {
-        // Otra vez aquí y no solo en `mount()`: una petición POST no pasa por
-        // el montaje de la pantalla, y sin esto el registro seguiría abierto
-        // para cualquiera que lo llame directamente.
+        // Again here and not only in `mount()`: a POST request does not go
+        // through mounting the screen, and without this registration would stay
+        // open to anyone who calls it directly.
         abort_if(PresaleFacade::registrationClosed(), 403);
 
         // Read from the session again rather than trusted from the screen: the
