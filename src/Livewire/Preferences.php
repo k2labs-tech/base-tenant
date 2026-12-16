@@ -18,9 +18,13 @@ class Preferences extends Component
 
     public int $decimal_places = 2;
 
-    public string $decimals_separator = '.';
+    /**
+     * The empty string is "Automatic (by language)", stored as null: the
+     * select cannot hold a null, and a space is a real separator.
+     */
+    public string $decimals_separator = '';
 
-    public string $thousands_separator = ',';
+    public string $thousands_separator = '';
 
     public string $date_format = 'Y-m-d';
 
@@ -48,18 +52,11 @@ class Preferences extends Component
     #[Computed]
     public function currencies(): array
     {
-        return [
-            'USD' => 'USD - US Dollar',
-            'EUR' => 'EUR - Euro',
-            'GBP' => 'GBP - British Pound',
-            'JPY' => 'JPY - Japanese Yen',
-            'CAD' => 'CAD - Canadian Dollar',
-            'AUD' => 'AUD - Australian Dollar',
-            'CHF' => 'CHF - Swiss Franc',
-            'CNY' => 'CNY - Chinese Yuan',
-            'MXN' => 'MXN - Mexican Peso',
-            'BRL' => 'BRL - Brazilian Real',
-        ];
+        $codes = ['USD', 'EUR', 'GBP', 'JPY', 'CAD', 'AUD', 'CHF', 'CNY', 'MXN', 'BRL'];
+
+        return collect($codes)
+            ->mapWithKeys(fn (string $code) => [$code => $code.' - '.__('base-tenant::app.profile.currencies.'.$code)])
+            ->all();
     }
 
     /**
@@ -68,41 +65,31 @@ class Preferences extends Component
     #[Computed]
     public function timezones(): array
     {
-        return [
-            'UTC' => 'UTC',
-            'America/New_York' => 'Eastern Time (US & Canada)',
-            'America/Chicago' => 'Central Time (US & Canada)',
-            'America/Denver' => 'Mountain Time (US & Canada)',
-            'America/Los_Angeles' => 'Pacific Time (US & Canada)',
-            'America/Toronto' => 'Toronto',
-            'America/Mexico_City' => 'Mexico City',
-            'America/Sao_Paulo' => 'São Paulo',
-            'Europe/London' => 'London',
-            'Europe/Paris' => 'Paris',
-            'Europe/Berlin' => 'Berlin',
-            'Europe/Madrid' => 'Madrid',
-            'Europe/Rome' => 'Rome',
-            'Europe/Moscow' => 'Moscow',
-            'Asia/Tokyo' => 'Tokyo',
-            'Asia/Shanghai' => 'Shanghai',
-            'Asia/Hong_Kong' => 'Hong Kong',
-            'Asia/Singapore' => 'Singapore',
-            'Asia/Dubai' => 'Dubai',
-            'Australia/Sydney' => 'Sydney',
-            'Pacific/Auckland' => 'Auckland',
+        $zones = [
+            'UTC', 'America/New_York', 'America/Chicago', 'America/Denver',
+            'America/Los_Angeles', 'America/Toronto', 'America/Mexico_City',
+            'America/Sao_Paulo', 'Europe/London', 'Europe/Paris', 'Europe/Berlin',
+            'Europe/Madrid', 'Europe/Rome', 'Europe/Moscow', 'Asia/Tokyo',
+            'Asia/Shanghai', 'Asia/Hong_Kong', 'Asia/Singapore', 'Asia/Dubai',
+            'Australia/Sydney', 'Pacific/Auckland',
         ];
+
+        return collect($zones)
+            ->mapWithKeys(fn (string $zone) => [$zone => __('base-tenant::app.profile.timezones.'.$zone)])
+            ->all();
     }
 
     /**
-     * Available separators
+     * Available separators. The empty key is "follow my language".
      */
     #[Computed]
     public function separators(): array
     {
         return [
-            '.' => '. (Period)',
-            ',' => ', (Comma)',
-            ' ' => '(Space)',
+            '' => __('base-tenant::app.profile.separator_automatic'),
+            '.' => '. ('.__('base-tenant::users.dot').')',
+            ',' => ', ('.__('base-tenant::users.comma').')',
+            ' ' => __('base-tenant::users.space'),
         ];
     }
 
@@ -130,13 +117,19 @@ class Preferences extends Component
     #[Computed]
     public function timeFormats(): array
     {
-        return [
-            'H:i:s' => date('H:i:s').' (24-hour with seconds)',
-            'H:i' => date('H:i').' (24-hour)',
-            'h:i:s A' => date('h:i:s A').' (12-hour with seconds)',
-            'h:i A' => date('h:i A').' (12-hour)',
-            'g:i A' => date('g:i A').' (12-hour without leading zero)',
+        $formats = [
+            'H:i:s' => '24h_seconds',
+            'H:i' => '24h',
+            'h:i:s A' => '12h_seconds',
+            'h:i A' => '12h',
+            'g:i A' => '12h_no_leading_zero',
         ];
+
+        return collect($formats)
+            ->mapWithKeys(fn (string $label, string $format) => [
+                $format => date($format).' ('.__('base-tenant::app.profile.time_formats.'.$label).')',
+            ])
+            ->all();
     }
 
     /**
@@ -148,8 +141,8 @@ class Preferences extends Component
         $this->locale = $user->locale ?? 'en';
         $this->currency = $user->currency ?? 'USD';
         $this->decimal_places = $user->decimal_places ?? 2;
-        $this->decimals_separator = $user->decimals_separator ?? '.';
-        $this->thousands_separator = $user->thousands_separator ?? ',';
+        $this->decimals_separator = $user->decimals_separator ?? '';
+        $this->thousands_separator = $user->thousands_separator ?? '';
         $this->date_format = $user->date_format ?? 'Y-m-d';
         $this->time_format = $user->time_format ?? 'H:i:s';
         $this->timezone = $user->timezone ?? 'UTC';
@@ -167,8 +160,8 @@ class Preferences extends Component
             'locale' => ['required', 'string', 'in:en,es'],
             'currency' => ['required', 'string', 'in:'.implode(',', array_keys($this->currencies()))],
             'decimal_places' => ['required', 'integer', 'min:0', 'max:4'],
-            'decimals_separator' => ['required', 'string', Rule::in(array_keys($this->separators()))],
-            'thousands_separator' => ['required', 'string', Rule::in(array_keys($this->separators()))],
+            'decimals_separator' => ['nullable', 'string', Rule::in(array_keys($this->separators()))],
+            'thousands_separator' => ['nullable', 'string', Rule::in(array_keys($this->separators()))],
             'date_format' => ['required', 'string', 'in:'.implode(',', array_keys($this->dateFormats()))],
             'time_format' => ['required', 'string', 'in:'.implode(',', array_keys($this->timeFormats()))],
             'timezone' => ['required', 'string', 'timezone'],
@@ -181,6 +174,11 @@ class Preferences extends Component
             : (bool) $validated['daily_notification_summary'];
 
         $validated['daily_notification_summary'] = $dailySummary;
+
+        // "Automatic (by language)" is stored as no preference at all.
+        foreach (['decimals_separator', 'thousands_separator'] as $separator) {
+            $validated[$separator] = ($validated[$separator] ?? '') === '' ? null : $validated[$separator];
+        }
 
         Auth::user()->update($validated);
 

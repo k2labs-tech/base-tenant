@@ -87,12 +87,14 @@
                         @endfor
                     </flux:select>
 
-                    <flux:select wire:model="decimals_separator" :label="__('base-tenant::users.decimal_separator')" :placeholder="__('base-tenant::users.select_separator')">
+                    <flux:select wire:model="decimals_separator" :label="__('base-tenant::users.decimal_separator')">
+                        <flux:select.option value="">{{ __('base-tenant::app.profile.separator_automatic') }}</flux:select.option>
                         <flux:select.option value=".">. ({{ __('base-tenant::users.dot') }})</flux:select.option>
                         <flux:select.option value=",">, ({{ __('base-tenant::users.comma') }})</flux:select.option>
                     </flux:select>
 
-                    <flux:select wire:model="thousands_separator" :label="__('base-tenant::users.thousands_separator')" :placeholder="__('base-tenant::users.select_separator')">
+                    <flux:select wire:model="thousands_separator" :label="__('base-tenant::users.thousands_separator')">
+                        <flux:select.option value="">{{ __('base-tenant::app.profile.separator_automatic') }}</flux:select.option>
                         <flux:select.option value=",">, ({{ __('base-tenant::users.comma') }})</flux:select.option>
                         <flux:select.option value=".">. ({{ __('base-tenant::users.dot') }})</flux:select.option>
                         <flux:select.option value=" ">{{ __('base-tenant::users.space') }}</flux:select.option>

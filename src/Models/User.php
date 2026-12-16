@@ -7,6 +7,7 @@ namespace Base\Tenant\Models;
 use Base\Tenant\Database\Factories\UserFactory;
 use Base\Tenant\Exceptions\NoAccountException;
 use Base\Tenant\Facades\Tenant;
+use Base\Tenant\Support\NumberSeparators;
 use Base\Tenant\Support\UserTime;
 use Base\Tenant\Traits\HasRolesAndPermissions;
 use Base\Tenant\Traits\HasSettings;
@@ -279,14 +280,26 @@ class User extends Authenticatable
     }
 
     /**
-     * Apply currency format.
+     * Write an amount with the user's separators.
+     *
+     * Separators the user never picked (null) follow their language, so an
+     * English speaker reads 1,234.56 and a Spanish speaker 1.234,56.
      */
     public function applyCurrencyFormat(float $amount, int $decimals = 2): string
     {
-        $decimalSeparator = $this->decimals_separator ?: ',';
-        $thousandsSeparator = $this->thousands_separator ?: ($decimalSeparator === ',' ? '.' : ',');
+        [$decimalSeparator, $thousandsSeparator] = $this->numberSeparators();
 
         return number_format($amount, $decimals, $decimalSeparator, $thousandsSeparator);
+    }
+
+    /**
+     * The decimal and thousands separators this user reads numbers with.
+     *
+     * @return array{0: string, 1: string} [decimal, thousands]
+     */
+    public function numberSeparators(): array
+    {
+        return NumberSeparators::resolve($this->decimals_separator, $this->thousands_separator, $this->locale);
     }
 
     /**
