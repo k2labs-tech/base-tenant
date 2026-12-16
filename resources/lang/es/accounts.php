@@ -63,6 +63,8 @@ return [
     'account_information' => 'Información de la cuenta',
     'owner' => 'Propietario de la cuenta',
     'select_owner' => 'Seleccionar propietario...',
+    'owner_transfer_restricted' => 'Solo el propietario de la cuenta puede transferirla a otra persona.',
+    'owner_not_member' => 'El nuevo propietario tiene que ser miembro de esta cuenta.',
     'email' => 'Correo electrónico',
     'phone' => 'Teléfono',
     'address' => 'Dirección',

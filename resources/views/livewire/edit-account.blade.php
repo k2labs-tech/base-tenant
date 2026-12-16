@@ -32,6 +32,8 @@
                     wire:model="selected_owner_id"
                     :label="__('base-tenant::accounts.owner')"
                     :placeholder="__('base-tenant::accounts.select_owner')"
+                    :disabled="! $canTransferOwnership"
+                    :description="$canTransferOwnership ? null : __('base-tenant::accounts.owner_transfer_restricted')"
                 >
                     @foreach($users as $user)
                         <flux:select.option value="{{ $user->id }}">{{ $user->name }} ({{ $user->email }})</flux:select.option>

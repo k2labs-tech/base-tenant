@@ -63,6 +63,8 @@ return [
     'account_information' => 'Account Information',
     'owner' => 'Account Owner',
     'select_owner' => 'Select owner...',
+    'owner_transfer_restricted' => 'Only the account owner can transfer the account to someone else.',
+    'owner_not_member' => 'The new owner must be a member of this account.',
     'email' => 'Email',
     'phone' => 'Phone',
     'address' => 'Address',
