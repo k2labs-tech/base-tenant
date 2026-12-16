@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **A product can refuse an invitation.** `InvitationAccepting` is dispatched
+  before an invitation is accepted, and before a newcomer invited by email is
+  registered. A listener throws `InvitationException::refused($reason)` to
+  stop it: nothing is written and the person sees the reason.
+
 ### Planned
 - Outbox with deduplication, retries and a visible dead-letter queue
 - API routes with per-account keys, scopes and rate limits

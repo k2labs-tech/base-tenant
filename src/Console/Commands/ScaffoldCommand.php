@@ -347,13 +347,13 @@ class ScaffoldCommand extends Command
     }
 
     /**
-     * Las etiquetas de los menús están guardadas en la base de datos, no en el
-     * código, así que el transformador de ficheros no las alcanza. Sin este
-     * paso la aplicación separada muestra `base-tenant::app.navigation.…` en
-     * crudo en toda la barra lateral.
+     * Menu labels are stored in the database, not in the
+     * code, so the file transformer does not reach them. Without this
+     * step the ejected application shows `base-tenant::app.navigation.…`
+     * raw all over the sidebar.
      *
-     * No es motivo para abortar: el código ya está copiado y una base de datos
-     * inaccesible se arregla después con `k2labs-base:sync-menus`.
+     * It is no reason to abort: the code is already copied and an unreachable
+     * database is fixed later with `k2labs-base:sync-menus`.
      */
     protected function rewriteStoredLabels(): void
     {
@@ -384,10 +384,10 @@ class ScaffoldCommand extends Command
 
         File::put($path, $contents);
 
-        // El fichero no basta: `kit:install` encadena scaffold y eject en el
-        // mismo proceso, y la configuración ya cargada seguiría diciendo
-        // `installed`, de modo que el eject se negaría a correr justo después
-        // de que el scaffold copiara el código.
+        // The file is not enough: `kit:install` chains scaffold and eject in the
+        // same process, and the already loaded config would still say
+        // `installed`, so eject would refuse to run right after
+        // the scaffold copied the code.
         config(['base-tenant.installation_state' => $state]);
     }
 

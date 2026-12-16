@@ -9,15 +9,15 @@ use Base\Tenant\Models\MenuItem;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Reescribe las claves de traducción que están guardadas en la base de datos.
+ * Rewrites the translation keys stored in the database.
  *
- * `CodeTransformer` cubre ficheros, pero las etiquetas de los menús no viven en
- * el código: `Menu::sync()` las escribe en `menu_items.label` con el prefijo del
- * paquete. Al separar el código, ese espacio de nombres deja de existir y el
- * menú pasa a mostrar `base-tenant::app.navigation.dashboard` en crudo.
+ * `CodeTransformer` covers files, but menu labels do not live in
+ * the code: `Menu::sync()` writes them to `menu_items.label` with the package
+ * prefix. Once the code is ejected, that namespace no longer exists and the
+ * menu ends up showing `base-tenant::app.navigation.dashboard` raw.
  *
- * Solo se tocan las filas cuyo prefijo coincide: una etiqueta que el usuario
- * haya escrito a mano no es una clave de traducción y se queda como está.
+ * Only rows whose prefix matches are touched: a label the user typed
+ * by hand is not a translation key and is left as it is.
  */
 class StoredLabelRewriter
 {
@@ -40,8 +40,8 @@ class StoredLabelRewriter
             ]);
 
         if ($reescritas > 0) {
-            // El árbol se cachea por cuenta: sin vaciarla, la pantalla sigue
-            // mostrando las claves viejas hasta que algo más la invalide.
+            // The tree is cached per account: without clearing it, the screen keeps
+            // showing the old keys until something else invalidates it.
             Menu::flush();
         }
 
@@ -49,8 +49,8 @@ class StoredLabelRewriter
     }
 
     /**
-     * `REPLACE` existe con la misma firma en SQLite, MySQL, MariaDB y Postgres,
-     * que son los cuatro motores que el instalador ofrece.
+     * `REPLACE` exists with the same signature in SQLite, MySQL, MariaDB and Postgres,
+     * which are the four engines the installer offers.
      */
     protected function replaceExpression(string $column, string $prefijo): string
     {

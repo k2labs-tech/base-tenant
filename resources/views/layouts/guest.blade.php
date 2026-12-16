@@ -33,9 +33,9 @@
     @livewireScripts
     @fluxScripts
 
-    {{-- Los componentes que traen su propio JavaScript lo empujan
-         aquí. Sin esta pila, un `@push('scripts')` se pierde sin
-         avisar y el componente queda inerte en la página. --}}
+    {{-- Components that ship their own JavaScript push it
+         here. Without this stack, a `@push('scripts')` is lost
+         silently and the component sits inert on the page. --}}
     @stack('scripts')
 </body>
 </html>

@@ -9,9 +9,9 @@
         wire:navigate
     >{{ $item['title'] }}</flux:sidebar.item>
 @else
-    {{-- Una entrada con hijos sin icono propio se quedaría invisible al plegar
-         la barra: `flux:sidebar.group` esconde el desplegable y no pone nada en
-         su lugar. `folder` es el sustituto neutro para ese caso. --}}
+    {{-- An entry with children and no icon of its own would turn invisible when
+         the sidebar collapses: `flux:sidebar.group` hides the dropdown and puts
+         nothing in its place. `folder` is the neutral stand-in for that case. --}}
     <flux:sidebar.group
         expandable
         :icon="$item['icon'] ?? 'folder'"

@@ -121,7 +121,9 @@ Route::prefix($prefix)->middleware($middleware)->group(function () {
         Route::get('/navigation', NavigationManager::class)->name('base-tenant.menus.index');
 
         // Feature flags
-        Route::get('/features', FeatureManager::class)->name('base-tenant.features.index');
+        if (config('base-tenant.features.enabled', true)) {
+            Route::get('/features', FeatureManager::class)->name('base-tenant.features.index');
+        }
 
         // Usage against the plan. Registered only when metering is on: the
         // screen reads counters whose table the host may never have migrated.
@@ -174,7 +176,9 @@ Route::prefix($prefix)->middleware($middleware)->group(function () {
         }
 
         // Account settings
-        Route::get('/settings', AccountSettings::class)->name('base-tenant.settings.index');
+        if (config('base-tenant.settings.enabled', true)) {
+            Route::get('/settings', AccountSettings::class)->name('base-tenant.settings.index');
+        }
 
         // Invitations
         Route::get('/invitations', InvitationManager::class)

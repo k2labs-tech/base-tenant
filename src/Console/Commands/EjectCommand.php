@@ -326,8 +326,8 @@ class EjectCommand extends Command
             File::get($path)
         ));
 
-        // Igual que en el scaffold: el fichero solo lo lee el siguiente
-        // proceso, y aquí el rollback del `catch` tiene que valer ya.
+        // Same as in the scaffold: the file is only read by the next
+        // process, and the `catch` rollback here has to work right away.
         config(['base-tenant.installation_state' => $state]);
     }
 

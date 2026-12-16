@@ -17,6 +17,15 @@ return [
     'select_role' => 'Select a role',
     'no_account' => 'Select an account before sending invitations.',
     'user_already_member' => 'That user already belongs to this account.',
+    'emails_label' => 'Email addresses',
+    'emails_placeholder' => 'name@company.com, other@company.com',
+    'emails_hint' => 'Invite several people at once: separate the addresses with commas, semicolons or new lines. They all get the role you pick.',
+    'too_many_emails' => 'Invite at most :max addresses at a time.',
+    'left_out_members' => 'Already in this account: :emails.',
+    'left_out_not_allowed' => 'Not invited: :emails.',
+    'left_out_invalid' => 'Not valid email addresses: :emails.',
+    'bulk_sent_title' => '{1} Invitation sent|[2,*] :count invitations sent',
+    'bulk_summary' => ':sent sent, :skipped skipped, :invalid invalid.',
 
     'col_email' => 'Email',
     'col_role' => 'Role',
@@ -49,6 +58,7 @@ return [
 
     'email_subject' => 'You have been invited to join :account',
     'email_greeting' => 'Hello',
+    'inviter_fallback' => 'An administrator',
     'email_line1' => ':inviter has invited you to join :account on :app.',
     'email_action' => 'Accept invitation',
     'email_line2' => 'This invitation expires in :days days.',

@@ -398,6 +398,16 @@ return [
     ],
 
     /*
+    | The screen where an account's plan features are overridden (trials,
+    | pilots, grandfathered customers). Off, its route and menu entry are not
+    | registered; plan entitlements and existing overrides still apply.
+    */
+
+    'features' => [
+        'enabled' => env('BASE_TENANT_FEATURES_ENABLED', true),
+    ],
+
+    /*
     |--------------------------------------------------------------------------
     | Notifications
     |--------------------------------------------------------------------------
@@ -855,7 +865,9 @@ return [
     | Settings
     |--------------------------------------------------------------------------
     |
-    | Generic key-value settings system for accounts and users.
+    | Generic key-value settings system for accounts and users. `enabled`
+    | switches the account settings editor: off, its route and menu entry are
+    | not registered. Settings::get() keeps working either way.
     |
     */
 

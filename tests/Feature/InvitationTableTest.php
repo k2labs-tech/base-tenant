@@ -166,7 +166,7 @@ test('el formulario de invitación sigue enviando', function () {
     $this->actingAsTenant($admin, $cuenta);
 
     Livewire::test(InvitationManager::class)
-        ->set('email', 'nueva@ejemplo.test')
+        ->set('emails', 'nueva@ejemplo.test')
         ->set('selectedRole', $rol->id)
         ->call('sendInvite')
         ->assertHasNoErrors();

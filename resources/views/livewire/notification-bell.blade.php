@@ -31,13 +31,13 @@
     >
         <!-- Header -->
         <div class="px-4 py-3 border-b border-zinc-200 dark:border-zinc-700 flex items-center justify-between">
-            <h3 class="text-sm font-semibold text-zinc-900 dark:text-white">Notifications</h3>
+            <h3 class="text-sm font-semibold text-zinc-900 dark:text-white">{{ __('base-tenant::notifications.management_title') }}</h3>
             @if($unreadCount > 0)
                 <button
                     wire:click="markAllAsRead"
                     class="text-xs text-accent-600 dark:text-accent-400 hover:text-accent-700 dark:hover:text-accent-300 font-medium"
                 >
-                    Mark all read
+                    {{ __('base-tenant::notifications.mark_all_as_read') }}
                 </button>
             @endif
         </div>
@@ -82,7 +82,7 @@
                                 <button
                                     wire:click="markAsRead('{{ $notification['id'] }}')"
                                     class="text-zinc-400 dark:text-zinc-500 hover:text-zinc-600 dark:hover:text-zinc-300"
-                                    title="Mark as read"
+                                    :title="__('base-tenant::notifications.mark_one_as_read')"
                                 >
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
@@ -97,7 +97,7 @@
                     <svg class="mx-auto h-12 w-12 text-zinc-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                     </svg>
-                    <p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">No notifications yet</p>
+                    <p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">{{ __('base-tenant::notifications.bell_empty') }}</p>
                 </div>
             @endforelse
         </div>
@@ -109,7 +109,7 @@
                 class="text-sm text-accent-600 dark:text-accent-400 hover:text-accent-700 dark:hover:text-accent-300 font-medium"
                 @click="open = false"
             >
-                View all notifications
+                {{ __('base-tenant::notifications.view_all') }}
             </a>
         </div>
     </div>

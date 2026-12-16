@@ -43,10 +43,10 @@ class Index extends Component
     }
 
     /**
-     * Los tres filtros vuelven a su valor inicial de una vez.
+     * All three filters go back to their initial value at once.
      *
-     * La página también: seguir en la cuarta después de soltar los filtros deja
-     * una lista vacía encima de datos que sí existen.
+     * The page too: staying on the fourth one after clearing the filters leaves
+     * an empty list on top of data that does exist.
      */
     public function resetFilters(): void
     {
@@ -121,8 +121,8 @@ class Index extends Component
 
         return view('base-tenant::livewire.notifications.index', [
             'notifications' => $notifications,
-            // El recuento de la cabecera cuenta la bandeja entera, no la página
-            // ni lo que dejen ver los filtros.
+            // The header count covers the whole inbox, not the page
+            // nor what the filters let through.
             'unreadCount' => auth()->user()->unreadNotifications()->count(),
             'hasActiveFilters' => $this->search !== ''
                 || $this->filterPriority !== 'all'

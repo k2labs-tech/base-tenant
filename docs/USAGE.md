@@ -715,6 +715,21 @@ Event::listen(Registered::class, function ($event) {
 });
 ```
 
+`Base\Tenant\Events\InvitationAccepting` is dispatched before an invitation
+is accepted (`$event->user` is null while a newcomer is still registering).
+Throw to refuse it with a reason the person will see:
+
+```php
+use Base\Tenant\Events\InvitationAccepting;
+use Base\Tenant\Exceptions\InvitationException;
+
+Event::listen(InvitationAccepting::class, function (InvitationAccepting $event) {
+    if (accountIsFull($event->invite->account_id)) {
+        throw InvitationException::refused(__('This team has no seats left.'));
+    }
+});
+```
+
 ## API Usage (Sanctum)
 
 ### Creating API Tokens

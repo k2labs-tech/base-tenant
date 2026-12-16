@@ -23,17 +23,22 @@
 
         <flux:separator />
 
-        <livewire:base-tenant.profile.passkeys />
+        {{-- Blocks owned by a module refuse to mount while it is off. --}}
+        @if (\Base\Tenant\Support\Module::enabled(\Base\Tenant\Support\Module::PASSWORDLESS))
+            <livewire:base-tenant.profile.passkeys />
 
-        <flux:separator />
+            <flux:separator />
+        @endif
 
         <livewire:base-tenant.two-factor-authentication />
 
         <flux:separator />
 
-        <livewire:base-tenant.profile.active-sessions />
+        @if (\Base\Tenant\Support\Module::enabled(\Base\Tenant\Support\Module::SECURITY))
+            <livewire:base-tenant.profile.active-sessions />
 
-        <flux:separator />
+            <flux:separator />
+        @endif
 
         <livewire:base-tenant.profile.delete-user-form />
     </div>

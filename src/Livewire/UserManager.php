@@ -22,8 +22,8 @@ use Livewire\Component;
 #[Layout('base-tenant::layouts.app')]
 class UserManager extends Component
 {
-    // El trait se aplica con alias porque `resetFilters()` se amplía aquí con
-    // el rol, y `parent::` no serviría: un trait se aplana dentro de la clase.
+    // The trait is aliased because `resetFilters()` is extended here with
+    // the role, and `parent::` would not work: a trait is flattened into the class.
     use InteractsWithTable {
         resetFilters as protected resetTableFilters;
     }
@@ -31,11 +31,11 @@ class UserManager extends Component
     public ?User $deletingUser = null;
 
     /**
-     * A diferencia de `sortBy`, el rol no lleva lista blanca, y es a propósito:
-     * va como valor enlazado a un `where`, así que no hay inyección, y filtrar
-     * por un rol que no existe no devuelve a nadie. Lo único que se filtra es
-     * que ese nombre de rol existe, y los nombres ya se ven en el editor de
-     * usuarios. Antes de "arreglarlo", que conste que se miró.
+     * Unlike `sortBy`, the role has no whitelist, and that is on purpose:
+     * it goes as a bound value into a `where`, so there is no injection, and
+     * filtering by a role that does not exist returns nobody. The only thing it
+     * leaks is that the role name exists, and the names are already visible in
+     * the user editor. Before "fixing" it, note that this was looked into.
      */
     #[Url(except: '')]
     public string $filterRole = '';
@@ -64,13 +64,13 @@ class UserManager extends Component
     }
 
     /**
-     * El modelo que la aplicación tiene configurado, no el del paquete.
+     * The model the application has configured, not the package's.
      *
-     * Las relaciones polimórficas guardan el nombre de la clase: los roles de
-     * un usuario se escriben con el `model_type` del modelo configurado, así
-     * que consultar la clase del paquete devuelve un morph distinto y la
-     * relación no casa. Las políticas se registran contra la misma clase
-     * configurada, de modo que autorizar contra otra tampoco encuentra la suya.
+     * Polymorphic relations store the class name: a user's roles are written
+     * with the `model_type` of the configured model, so querying the
+     * package's class yields a different morph and the relation does not
+     * match. Policies are registered against the same configured class, so
+     * authorizing against another one does not find its policy either.
      *
      * @return class-string<User>
      */
@@ -80,9 +80,9 @@ class UserManager extends Component
     }
 
     /**
-     * Las cifras de la tira de contexto. Se calculan sobre el alcance de la
-     * pantalla, no sobre la página: quien mira quiere saber cuántos hay, no
-     * cuántos está viendo ahora mismo.
+     * The figures in the context strip. They are computed over the screen's
+     * scope, not over the page: the viewer wants to know how many there are,
+     * not how many they are looking at right now.
      *
      * @return array<string, int>
      */
@@ -99,7 +99,7 @@ class UserManager extends Component
         ];
     }
 
-    /** Decide cuál de los dos vacíos se muestra y si se ofrece limpiar. */
+    /** Decides which of the two empty states is shown and whether clearing is offered. */
     public function hasActiveFilters(): bool
     {
         return $this->search !== '' || $this->filterRole !== '';
@@ -110,7 +110,7 @@ class UserManager extends Component
         $this->resetPage();
     }
 
-    /** El rol es un filtro más: `resetFilters()` del trait no lo conoce. */
+    /** The role is one more filter: the trait's `resetFilters()` does not know about it. */
     public function resetFilters(): void
     {
         $this->reset('filterRole');

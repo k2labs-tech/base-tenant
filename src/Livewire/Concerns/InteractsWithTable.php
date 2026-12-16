@@ -11,12 +11,12 @@ use Livewire\Attributes\Url;
 use Livewire\WithPagination;
 
 /**
- * Estado compartido de las pantallas tabulares: búsqueda, orden y tamaño de
- * página, todo en la URL para que sobreviva a un refresco y se pueda compartir
- * por enlace.
+ * Shared state for the table screens: search, sort and page size, all in
+ * the URL so it survives a refresh and can be shared
+ * by link.
  *
- * No toca la consulta: cada componente sigue siendo dueño de la suya y decide
- * qué columnas admite ordenar.
+ * It does not touch the query: each component still owns its own and decides
+ * which columns it allows sorting by.
  */
 trait InteractsWithTable
 {
@@ -35,13 +35,13 @@ trait InteractsWithTable
     public int $perPage = 25;
 
     /**
-     * Columnas que este componente admite ordenar.
+     * Columns this component allows sorting by.
      *
-     * Es un acuerdo, no una barrera: nada impide a un componente leer `$sortBy`
-     * por su cuenta en vez de pasar por `applySort()`, y de hecho la vista lo
-     * lee para saber qué cabecera lleva la flecha. La garantía real vive en los
-     * tests de cada pantalla, que comprueban que la consulta ignora una columna
-     * no declarada; sin ese test, aquí no hay nada que lo asegure.
+     * It is an agreement, not a barrier: nothing stops a component from reading
+     * `$sortBy` on its own instead of going through `applySort()`, and in fact
+     * the view reads it to know which header gets the arrow. The real guarantee
+     * lives in each screen's tests, which check that the query ignores an
+     * undeclared column; without that test, nothing here enforces it.
      *
      * @return array<int, string>
      */
@@ -69,7 +69,7 @@ trait InteractsWithTable
         $this->resetPage();
     }
 
-    /** Cualquier cambio de criterio invalida la página en la que estabas. */
+    /** Any change of criteria invalidates the page you were on. */
     public function updatedSearch(): void
     {
         $this->resetPage();
@@ -81,23 +81,23 @@ trait InteractsWithTable
     }
 
     /**
-     * Aplica el orden pedido, si es uno de los declarados, y deja que el
-     * componente ponga el suyo por defecto cuando no hay ninguno.
+     * Applies the requested sort, if it is one of the declared ones, and lets
+     * the component apply its own default when there is none.
      *
-     * `$defaultDirection` lleva valor por defecto para no tocar las llamadas ya
-     * escritas: solo lo pasa quien necesita otra cosa, como el registro de
-     * actividad, que se lee de lo más nuevo a lo más viejo.
+     * `$defaultDirection` has a default value so existing calls stay
+     * untouched: only callers that need something else pass it, such as the
+     * activity log, which reads from newest to oldest.
      *
-     * Esta es la única puerta por la que `sortBy` llega a la consulta: el valor
-     * puede entrar por la URL sin pasar por `sort()`, así que la lista blanca se
-     * vuelve a comprobar aquí y no en el punto de entrada.
+     * This is the only door through which `sortBy` reaches the query: the value
+     * can come in through the URL without going through `sort()`, so the
+     * whitelist is checked again here and not at the entry point.
      *
-     * No se trata de inyección SQL: `orderBy()` entrecomilla el identificador,
-     * así que un valor con sintaxis dentro no se ejecuta, se convierte en un
-     * nombre de columna absurdo. Lo que evita la lista blanca es ordenar por
-     * columnas que nadie quiso exponer (`?sortBy=password` filtra el orden
-     * relativo de los hashes) y un error 500 en el motor de producción, que
-     * SQLite no reproduce: acepta el identificador desconocido como literal.
+     * This is not about SQL injection: `orderBy()` quotes the identifier,
+     * so a value with syntax inside is not executed, it becomes a
+     * nonsensical column name. What the whitelist prevents is sorting by
+     * columns nobody meant to expose (`?sortBy=password` leaks the relative
+     * order of the hashes) and a 500 error on the production engine, which
+     * SQLite does not reproduce: it accepts the unknown identifier as a literal.
      */
     protected function applySort(Builder $query, string $default, string $defaultDirection = 'asc'): Builder
     {
@@ -109,9 +109,9 @@ trait InteractsWithTable
     }
 
     /**
-     * La versión en memoria de `applySort()`, para las pantallas cuyo listado
-     * no sale de una consulta. Misma lista blanca, por el mismo motivo:
-     * `sortBy` sigue llegando de la URL lo pinte quien lo pinte.
+     * The in-memory version of `applySort()`, for screens whose listing
+     * does not come from a query. Same whitelist, for the same reason:
+     * `sortBy` still comes from the URL, whoever renders it.
      *
      * @param  Collection<int, array<string, mixed>>  $items
      * @return Collection<int, array<string, mixed>>
@@ -131,25 +131,25 @@ trait InteractsWithTable
     }
 
     /**
-     * Si la tabla está vacía de verdad, y no es que te hayas pasado de página.
+     * Whether the table is truly empty, and not just that you went past the last page.
      *
-     * `isEmpty()` no distingue las dos cosas: con `?page=5` sobre una sola fila
-     * la colección viene vacía y la pantalla anunciaba «aún no hay nada» encima
-     * de datos que sí existen. Se llega por URL, que es justo lo que estas
-     * pantallas comparten por enlace.
+     * `isEmpty()` does not tell the two apart: with `?page=5` over a single row
+     * the collection comes back empty and the screen announced "nothing yet" on
+     * top of data that does exist. It is reachable by URL, which is exactly
+     * what these screens share by link.
      */
     protected function isEmptyResult(LengthAwarePaginator $result): bool
     {
         return $result->total() === 0;
     }
 
-    /** Tamaños que ofrece el selector, y los únicos que se aceptan. */
+    /** Sizes the selector offers, and the only ones accepted. */
     public const PER_PAGE_OPTIONS = [10, 25, 50, 100];
 
     /**
-     * El tamaño de página también llega del usuario. Se admite solo la lista
-     * que ofrece el selector, no un rango: con un rango, `?perPage=97` pasaría
-     * y los valores aceptados dejarían de coincidir con los ofrecidos.
+     * The page size also comes from the user. Only the list the selector
+     * offers is accepted, not a range: with a range, `?perPage=97` would pass
+     * and the accepted values would stop matching the offered ones.
      */
     protected function resolvedPerPage(): int
     {
@@ -160,14 +160,14 @@ trait InteractsWithTable
         return $this->perPage;
     }
 
-    /** Densidades que ofrece el conmutador, y las únicas que se aceptan. */
+    /** Densities the switcher offers, and the only ones accepted. */
     public const DENSITIES = ['comfortable', 'compact'];
 
     /**
-     * Cuántas filas caben en pantalla es una preferencia de uso, no de estilo:
-     * quien revisa una lista larga a diario la quiere compacta. Va en la URL
-     * como el resto del estado de la tabla, así que también llega del usuario
-     * y se valida igual.
+     * How many rows fit on screen is a usage preference, not a style one:
+     * whoever reviews a long list every day wants it compact. It goes in the
+     * URL like the rest of the table state, so it also comes from the user
+     * and is validated the same way.
      */
     #[Url(except: 'comfortable')]
     public string $density = 'comfortable';
@@ -177,7 +177,7 @@ trait InteractsWithTable
         return in_array($this->density, self::DENSITIES, true) ? $this->density : 'comfortable';
     }
 
-    /** Alto de fila y espaciado de celda, listos para la vista. */
+    /** Row height and cell padding, ready for the view. */
     protected function densityClasses(): string
     {
         return $this->resolvedDensity() === 'compact'

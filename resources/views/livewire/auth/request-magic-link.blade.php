@@ -5,9 +5,9 @@
     </div>
 
     @if($sent)
-        {{-- La misma respuesta exista o no la dirección: lo contrario
-             convierte este formulario en una forma de preguntarle al producto
-             si alguien es cliente suyo. --}}
+        {{-- The same response whether or not the address exists: otherwise
+             this form becomes a way of asking the product
+             whether someone is one of its customers. --}}
         <div class="rounded-lg border border-zinc-200 bg-zinc-50/60 px-4 py-4 text-sm text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900/40 dark:text-zinc-300">
             <div class="flex items-start gap-2">
                 <flux:icon.envelope variant="micro" class="mt-0.5 shrink-0" />

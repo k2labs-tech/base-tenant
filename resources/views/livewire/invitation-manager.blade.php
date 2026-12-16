@@ -23,11 +23,14 @@
     <x-base-tenant::panel :heading="__('base-tenant::invitations.send_invite')">
         <form wire:submit="sendInvite" class="flex flex-col gap-3 sm:flex-row sm:items-start">
             <div class="flex-1">
-                <flux:input
-                    wire:model="email"
-                    type="email"
-                    :placeholder="__('base-tenant::invitations.email_placeholder')"
-                    :label="__('base-tenant::invitations.col_email')" label:sr-only
+                <flux:textarea
+                    wire:model="emails"
+                    rows="auto"
+                    resize="vertical"
+                    :placeholder="__('base-tenant::invitations.emails_placeholder')"
+                    :label="__('base-tenant::invitations.emails_label')"
+                    label:sr-only
+                    :description:trailing="__('base-tenant::invitations.emails_hint')"
                 />
             </div>
 
