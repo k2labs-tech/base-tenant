@@ -44,8 +44,9 @@ class UserFactory extends Factory
             'locale' => config('app.locale', 'en'),
             'currency' => 'USD',
             'decimal_places' => 2,
-            'decimals_separator' => '.',
-            'thousands_separator' => ',',
+            // No preference: numbers follow the user's language.
+            'decimals_separator' => null,
+            'thousands_separator' => null,
             'date_format' => 'd/m/Y',
             'time_format' => 'H:i:s',
         ];

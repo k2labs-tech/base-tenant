@@ -14,6 +14,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   registered. A listener throws `InvitationException::refused($reason)` to
   stop it: nothing is written and the person sees the reason.
 
+### Changed
+
+- **Numbers follow the user's language unless they picked a format.** The
+  `decimals_separator` and `thousands_separator` columns are nullable with no
+  default, and null means "by language" (English 1,234.56, Spanish
+  1.234,56). A migration turns rows holding the old `,`/`.` default into
+  null. The preferences and user forms offer "Automatic (by language)".
+
 ### Planned
 - Outbox with deduplication, retries and a visible dead-letter queue
 - API routes with per-account keys, scopes and rate limits
