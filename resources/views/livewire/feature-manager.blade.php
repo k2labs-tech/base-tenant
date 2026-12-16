@@ -1,46 +1,38 @@
 <div class="space-y-5">
     @if($heading ?? true)
-        <div class="flex flex-wrap items-start justify-between gap-4">
-            <div class="space-y-1">
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <h1 class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">
-                        {{ __('base-tenant::features.title') }}
-                    </h1>
-
-                    {{-- El recuento es el catálogo entero de la cuenta, no lo
-                         que dejan ver los filtros. --}}
-                    <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium tabular-nums text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-                        {{ $summary['total'] }}
-                    </span>
-
-                    {{-- El plan es la línea base de todo lo que hay debajo, así
-                         que se lee junto al título y no perdido en la barra. --}}
-                    @if($planName)
-                        <flux:badge size="sm" color="blue">
-                            {{ __('base-tenant::features.current_plan') }}: {{ $planName }}
-                        </flux:badge>
-                    @endif
-                </div>
-
-                <p class="text-sm text-zinc-500 dark:text-zinc-400">
-                    {{ __('base-tenant::features.description') }}
-                </p>
-            </div>
+        {{-- The count is the account's whole catalogue, not what the filters
+             let through. --}}
+        <x-base-tenant::page.header
+            :title="__('base-tenant::features.title')"
+            :count="$summary['total']"
+            :description="__('base-tenant::features.description')"
+        >
+            {{-- The plan is the baseline for everything below, so it reads next
+                 to the title rather than lost in the toolbar. --}}
+            @if($planName)
+                <x-slot:badges>
+                    <flux:badge size="sm" color="blue">
+                        {{ __('base-tenant::features.current_plan') }}: {{ $planName }}
+                    </flux:badge>
+                </x-slot:badges>
+            @endif
 
             @if($accounts->isNotEmpty())
-                <div class="w-full sm:w-64">
-                    <flux:select wire:change="selectAccount($event.target.value)" size="sm" :label:sr-only="__('base-tenant::features.account')">
-                        @foreach($accounts as $option)
-                            <flux:select.option value="{{ $option->id }}" :selected="$option->id === $accountId">{{ $option->name }}</flux:select.option>
-                        @endforeach
-                    </flux:select>
-                </div>
+                <x-slot:actions>
+                    <div class="w-full sm:w-64">
+                        <flux:select wire:change="selectAccount($event.target.value)" size="sm" :label="__('base-tenant::features.account')" label:sr-only>
+                            @foreach($accounts as $option)
+                                <flux:select.option value="{{ $option->id }}" :selected="$option->id === $accountId">{{ $option->name }}</flux:select.option>
+                            @endforeach
+                        </flux:select>
+                    </div>
+                </x-slot:actions>
             @endif
-        </div>
+        </x-base-tenant::page.header>
     @endif
 
     @if(! $account)
-        <div class="rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+        <x-base-tenant::panel :padded="false">
             <div class="flex flex-col items-center px-6 py-16 text-center">
                 <div class="mb-4 flex size-11 items-center justify-center rounded-full bg-zinc-100 text-zinc-400 dark:bg-zinc-800 dark:text-zinc-500">
                     <flux:icon icon="building-office-2" variant="outline" class="size-5" />
@@ -50,23 +42,22 @@
                     {{ __('base-tenant::features.no_account') }}
                 </p>
             </div>
-        </div>
+        </x-base-tenant::panel>
     @else
         {{-- Una sobrescritura con fecha se apaga sola: llegado el día la cuenta
              vuelve a lo que diga el plan sin que nadie toque nada, y eso no se
              ve recorriendo la tabla. --}}
         @if($summary['expiring'] > 0)
-            <div class="flex items-center gap-2 rounded-lg border border-warning-200 bg-warning-50 px-3 py-2 text-sm text-warning-800 dark:border-warning-900 dark:bg-warning-950/40 dark:text-warning-200">
-                <flux:icon.exclamation-triangle variant="micro" />
+            <x-base-tenant::notice variant="warning">
                 {{ trans_choice('base-tenant::features.expiring_summary', $summary['expiring'], ['count' => $summary['expiring']]) }}
-            </div>
+            </x-base-tenant::notice>
         @endif
 
-        <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+        <x-base-tenant::panel :padded="false">
             {{-- Barra de herramientas: buscar | filtrar | ver. Siempre en ese
                  orden y siempre separadas, para que no se confunda lo que acota
                  la lista con lo que cambia cómo se mira. --}}
-            <div class="flex flex-wrap items-center gap-2 border-b border-zinc-200 bg-zinc-50/60 px-3 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/40">
+            <x-slot:toolbar>
                 <div class="min-w-56 flex-1">
                     <flux:input
                         wire:model.live.debounce.300ms="search"
@@ -75,11 +66,11 @@
                         size="sm"
                         type="search"
                         :placeholder="__('base-tenant::features.search_placeholder')"
-                        :label:sr-only="__('base-tenant::common.search')"
+                        :label="__('base-tenant::common.search')" label:sr-only
                     />
                 </div>
 
-                <div class="h-5 w-px bg-zinc-200 dark:bg-zinc-700"></div>
+                <x-base-tenant::panel.divider />
 
                 <flux:dropdown>
                     <flux:button size="sm" icon="funnel" icon:trailing="chevron-down">
@@ -103,7 +94,7 @@
                     </flux:menu>
                 </flux:dropdown>
 
-                <div class="h-5 w-px bg-zinc-200 dark:bg-zinc-700"></div>
+                <x-base-tenant::panel.divider />
 
                 {{-- Densidad: el mismo conmutador y en el mismo sitio que en el
                      resto de pantallas. Lo que no hay aquí es tamaño de página:
@@ -125,7 +116,7 @@
                         :aria-label="__('base-tenant::common.density_compact')"
                     />
                 </flux:button.group>
-            </div>
+            </x-slot:toolbar>
 
             @if($hasActiveFilters)
                 @php
@@ -414,16 +405,18 @@
                 {{-- El pie no lleva paginación porque no hay páginas: el
                      catálogo lo define el plan y cabe entero. Lo que sí lleva
                      es el recuento, en el mismo sitio que en el resto. --}}
-                <div class="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 bg-zinc-50/60 px-4 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/40">
-                    <p class="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
-                        {{ trans_choice('base-tenant::features.count_summary', $features->count(), ['count' => $features->count()]) }}
-                    </p>
+                <x-slot:footer>
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <p class="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+                            {{ trans_choice('base-tenant::features.count_summary', $features->count(), ['count' => $features->count()]) }}
+                        </p>
 
-                    <p class="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
-                        {{ trans_choice('base-tenant::features.overridden_summary', $summary['overridden'], ['count' => $summary['overridden']]) }}
-                    </p>
-                </div>
+                        <p class="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+                            {{ trans_choice('base-tenant::features.overridden_summary', $summary['overridden'], ['count' => $summary['overridden']]) }}
+                        </p>
+                    </div>
+                </x-slot:footer>
             @endif
-        </div>
+        </x-base-tenant::panel>
     @endif
 </div>

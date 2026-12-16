@@ -1,28 +1,21 @@
 <div>
     @if($visible)
-        <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-            <div class="flex items-start justify-between gap-4 border-b border-zinc-200 bg-zinc-50/60 px-4 py-3 dark:border-zinc-800 dark:bg-zinc-900/40">
-                <div class="space-y-1">
-                    <h2 class="text-sm font-semibold text-zinc-900 dark:text-white">
-                        {{ __('base-tenant::onboarding.title') }}
-                    </h2>
-                    <p class="text-xs text-zinc-500 dark:text-zinc-400">
-                        {{ __('base-tenant::onboarding.description') }}
-                    </p>
-                </div>
+        <x-base-tenant::panel
+            :heading="__('base-tenant::onboarding.title')"
+            :description="__('base-tenant::onboarding.description')"
+            :padded="false"
+        >
+            <x-slot:actions>
+                <span class="text-xs font-medium tabular-nums text-zinc-600 dark:text-zinc-300">{{ $progress }}%</span>
 
-                <div class="flex items-center gap-3">
-                    <span class="text-xs font-medium tabular-nums text-zinc-600 dark:text-zinc-300">{{ $progress }}%</span>
-
-                    <flux:button
-                        size="xs"
-                        variant="ghost"
-                        icon="x-mark"
-                        wire:click="dismiss"
-                        :aria-label="__('base-tenant::onboarding.dismiss')"
-                    />
-                </div>
-            </div>
+                <flux:button
+                    size="xs"
+                    variant="ghost"
+                    icon="x-mark"
+                    wire:click="dismiss"
+                    :aria-label="__('base-tenant::onboarding.dismiss')"
+                />
+            </x-slot:actions>
 
             <div class="h-1 w-full bg-zinc-100 dark:bg-zinc-800">
                 <div class="h-full bg-accent-500 transition-all" style="width: {{ $progress }}%"></div>
@@ -63,6 +56,6 @@
                     </li>
                 @endforeach
             </ul>
-        </div>
+        </x-base-tenant::panel>
     @endif
 </div>

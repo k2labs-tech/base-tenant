@@ -31,39 +31,28 @@
 @endphp
 
 <div class="space-y-5">
-    <div class="flex flex-wrap items-start justify-between gap-4">
-        <div class="space-y-1">
-            <div class="flex items-center gap-2.5">
-                <h1 class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">
-                    {{ __('base-tenant::notifications.management_title') }}
-                </h1>
-
-                {{-- El recuento en la cabecera: aquí lo que importa no es cuántas
-                     hay, sino cuántas quedan por leer. --}}
-                <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium tabular-nums text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-                    {{ __('base-tenant::notifications.unread_badge', ['count' => $unreadCount]) }}
-                </span>
-            </div>
-
-            <p class="text-sm text-zinc-500 dark:text-zinc-400">
-                {{ __('base-tenant::notifications.management_description') }}
-            </p>
-        </div>
-
-        {{-- La acción primaria de la pantalla vive en la cabecera, no escondida
-             en la barra de selección: vaciar la bandeja no exige seleccionar
-             nada antes. --}}
+    {{-- The count in the header: what matters here is not how many there
+         are but how many are still unread. --}}
+    <x-base-tenant::page.header
+        :title="__('base-tenant::notifications.management_title')"
+        :count="__('base-tenant::notifications.unread_badge', ['count' => $unreadCount])"
+        :description="__('base-tenant::notifications.management_description')"
+    >
+        {{-- The screen's primary action lives in the header, not hidden in
+             the selection bar: emptying the inbox needs no selection first. --}}
         @if($unreadCount > 0)
-            <flux:button wire:click="markAllAsRead" variant="primary" icon="check">
-                {{ __('base-tenant::notifications.mark_all_as_read') }}
-            </flux:button>
+            <x-slot:actions>
+                <flux:button wire:click="markAllAsRead" variant="primary" icon="check">
+                    {{ __('base-tenant::notifications.mark_all_as_read') }}
+                </flux:button>
+            </x-slot:actions>
         @endif
-    </div>
+    </x-base-tenant::page.header>
 
-    <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+    <x-base-tenant::panel :padded="false">
         {{-- Barra de herramientas: buscar | filtrar. La misma gramática y el
              mismo orden que las pantallas tabulares. --}}
-        <div class="flex flex-wrap items-center gap-2 border-b border-zinc-200 bg-zinc-50/60 px-3 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/40">
+        <x-slot:toolbar>
             <div class="min-w-56 flex-1">
                 <flux:input
                     wire:model.live.debounce.300ms="search"
@@ -72,11 +61,11 @@
                     size="sm"
                     type="search"
                     :placeholder="__('base-tenant::notifications.search_placeholder')"
-                    :label:sr-only="__('base-tenant::common.search')"
+                    :label="__('base-tenant::common.search')" label:sr-only
                 />
             </div>
 
-            <div class="h-5 w-px bg-zinc-200 dark:bg-zinc-700"></div>
+            <x-base-tenant::panel.divider />
 
             <flux:dropdown>
                 <flux:button size="sm" icon="funnel" icon:trailing="chevron-down">
@@ -112,7 +101,7 @@
                     </div>
                 </flux:menu>
             </flux:dropdown>
-        </div>
+        </x-slot:toolbar>
 
         @if($hasActiveFilters)
             <div class="flex flex-wrap items-center gap-2 border-b border-zinc-200 px-3 py-2 dark:border-zinc-800">
@@ -291,19 +280,21 @@
                 @endforeach
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 bg-zinc-50/60 px-4 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/40">
-                <p class="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
-                    {{ __('base-tenant::common.showing', [
-                        'from' => $notifications->firstItem(),
-                        'to' => $notifications->lastItem(),
-                        'total' => $notifications->total(),
-                    ]) }}
-                </p>
+            <x-slot:footer>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <p class="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+                        {{ __('base-tenant::common.showing', [
+                            'from' => $notifications->firstItem(),
+                            'to' => $notifications->lastItem(),
+                            'total' => $notifications->total(),
+                        ]) }}
+                    </p>
 
-                <div>{{ $notifications->links() }}</div>
-            </div>
+                    <div>{{ $notifications->links() }}</div>
+                </div>
+            </x-slot:footer>
         @endif
-    </div>
+    </x-base-tenant::panel>
 
     <flux:modal wire:model="showDeleteModal" name="confirm-notifications-deletion" class="min-w-[22rem]">
         <div class="space-y-6">

@@ -1,10 +1,8 @@
-<section class="grid gap-6 md:grid-cols-3">
-    <div class="md:col-span-1">
-        <flux:heading size="lg">{{ __('base-tenant::app.profile.information') }}</flux:heading>
-        <flux:subheading>{{ __('base-tenant::app.profile.update_profile_information') }}</flux:subheading>
-    </div>
-
-    <form wire:submit="updateProfileInformation" class="md:col-span-2 max-w-xl space-y-4">
+<form wire:submit="updateProfileInformation">
+    <x-base-tenant::form-section
+        :heading="__('base-tenant::app.profile.information')"
+        :description="__('base-tenant::app.profile.update_profile_information')"
+    >
         <flux:input
             wire:model="name"
             :label="__('base-tenant::app.profile.name')"
@@ -47,5 +45,5 @@
             <span wire:loading.remove wire:target="updateProfileInformation">{{ __('base-tenant::app.profile.save') }}</span>
             <span wire:loading wire:target="updateProfileInformation">{{ __('base-tenant::common.saving') }}</span>
         </flux:button>
-    </form>
-</section>
+    </x-base-tenant::form-section>
+</form>
