@@ -6,45 +6,34 @@
 
 <div class="space-y-5">
     @if($heading ?? true)
-        <div class="flex flex-wrap items-start justify-between gap-4">
-            <div class="space-y-1">
-                <div class="flex items-center gap-2.5">
-                    <h1 class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">
-                        {{ __('base-tenant::users.management_title') }}
-                    </h1>
-
-                    {{-- El recuento en la cabecera: entrar sabiendo cuánto hay
-                         es la diferencia entre una herramienta y una maqueta. --}}
-                    <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium tabular-nums text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-                        {{ $summary['total'] }}
-                    </span>
-                </div>
-
-                <p class="text-sm text-zinc-500 dark:text-zinc-400">
-                    {{ __('base-tenant::users.management_description') }}
-                </p>
-            </div>
-
+        {{-- The count in the header: arriving knowing how much there is is the
+             difference between a tool and a mockup. --}}
+        <x-base-tenant::page.header
+            :title="__('base-tenant::users.management_title')"
+            :count="$summary['total']"
+            :description="__('base-tenant::users.management_description')"
+        >
             @if($canEdit)
-                <flux:button :href="route('base-tenant.users.create')" variant="primary" icon="plus">
-                    {{ __('base-tenant::users.add_new') }}
-                </flux:button>
+                <x-slot:actions>
+                    <flux:button :href="route('base-tenant.users.create')" variant="primary" icon="plus">
+                        {{ __('base-tenant::users.add_new') }}
+                    </flux:button>
+                </x-slot:actions>
             @endif
-        </div>
+        </x-base-tenant::page.header>
     @endif
 
     @if($summary['unverified'] > 0)
-        <div class="flex items-center gap-2 rounded-lg border border-warning-200 bg-warning-50 px-3 py-2 text-sm text-warning-800 dark:border-warning-900 dark:bg-warning-950/40 dark:text-warning-200">
-            <flux:icon.exclamation-triangle variant="micro" />
+        <x-base-tenant::notice variant="warning">
             {{ trans_choice('base-tenant::users.unverified_summary', $summary['unverified'], ['count' => $summary['unverified']]) }}
-        </div>
+        </x-base-tenant::notice>
     @endif
 
-    <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+    <x-base-tenant::panel :padded="false">
         {{-- Barra de herramientas: buscar | filtrar | ver. Siempre en ese
              orden y siempre separadas, para que no se confunda lo que acota
              la lista con lo que cambia cómo se mira. --}}
-        <div class="flex flex-wrap items-center gap-2 border-b border-zinc-200 bg-zinc-50/60 px-3 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/40">
+        <x-slot:toolbar>
             <div class="min-w-56 flex-1">
                 <flux:input
                     wire:model.live.debounce.300ms="search"
@@ -53,11 +42,11 @@
                     size="sm"
                     type="search"
                     :placeholder="__('base-tenant::users.search_placeholder')"
-                    :label:sr-only="__('base-tenant::common.search')"
+                    :label="__('base-tenant::common.search')" label:sr-only
                 />
             </div>
 
-            <div class="h-5 w-px bg-zinc-200 dark:bg-zinc-700"></div>
+            <x-base-tenant::panel.divider />
 
             <flux:dropdown>
                 <flux:button size="sm" icon="funnel" icon:trailing="chevron-down">
@@ -83,7 +72,7 @@
                 </flux:menu>
             </flux:dropdown>
 
-            <div class="h-5 w-px bg-zinc-200 dark:bg-zinc-700"></div>
+            <x-base-tenant::panel.divider />
 
             {{-- Densidad: quien revisa la lista a diario la quiere compacta. --}}
             <flux:button.group>
@@ -103,12 +92,12 @@
                 />
             </flux:button.group>
 
-            <flux:select wire:model.live="perPage" size="sm" class="w-20" :label:sr-only="__('base-tenant::common.per_page')">
+            <flux:select wire:model.live="perPage" size="sm" class="w-20" :label="__('base-tenant::common.per_page')" label:sr-only>
                 @foreach($perPageOptions as $option)
                     <flux:select.option value="{{ $option }}">{{ $option }}</flux:select.option>
                 @endforeach
             </flux:select>
-        </div>
+        </x-slot:toolbar>
 
         @if($hasActiveFilters)
             <div class="flex flex-wrap items-center gap-2 border-b border-zinc-200 px-3 py-2 dark:border-zinc-800">
@@ -349,19 +338,21 @@
                 </table>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 bg-zinc-50/60 px-4 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/40">
-                <p class="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
-                    {{ __('base-tenant::common.showing', [
-                        'from' => $users->firstItem(),
-                        'to' => $users->lastItem(),
-                        'total' => $users->total(),
-                    ]) }}
-                </p>
+            <x-slot:footer>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <p class="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+                        {{ __('base-tenant::common.showing', [
+                            'from' => $users->firstItem(),
+                            'to' => $users->lastItem(),
+                            'total' => $users->total(),
+                        ]) }}
+                    </p>
 
-                <div>{{ $users->links() }}</div>
-            </div>
+                    <div>{{ $users->links() }}</div>
+                </div>
+            </x-slot:footer>
         @endif
-    </div>
+    </x-base-tenant::panel>
 
     <flux:modal name="delete-user-modal" class="min-w-[22rem] space-y-6">
         <div>

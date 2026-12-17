@@ -2,6 +2,8 @@
 
 namespace Base\Tenant\Notifications;
 
+use Base\Tenant\Facades\Tenant;
+use Base\Tenant\Services\NotificationService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
@@ -31,6 +33,15 @@ abstract class BaseTenantNotification extends Notification implements ShouldQueu
     protected array $details = [];
 
     /**
+     * The account the notification is about, so the bell shows it only in
+     * that account. Left null, it is the account in context when the
+     * notification is stored, which the queue carries over from the request
+     * that sent it. Set it when sending about an account other than the one
+     * in context.
+     */
+    protected ?string $accountId = null;
+
+    /**
      * Get the notification's delivery channels.
      */
     public function via(object $notifiable): array
@@ -54,6 +65,7 @@ abstract class BaseTenantNotification extends Notification implements ShouldQueu
             'causer' => $this->causer,
             'project' => $this->project,
             'details' => $this->details,
+            NotificationService::ACCOUNT_KEY => $this->accountId ?? Tenant::currentId(),
         ];
     }
 

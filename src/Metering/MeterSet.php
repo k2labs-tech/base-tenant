@@ -312,7 +312,7 @@ class MeterSet
             return;
         }
 
-        $this->notify(new UsageThresholdReached($metric, $crossed, $value, $limit));
+        $this->notify(new UsageThresholdReached($metric, $crossed, $value, $limit, $this->account->getKey()));
     }
 
     /**
