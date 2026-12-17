@@ -1,24 +1,12 @@
 <div class="space-y-5">
     @if($heading ?? true)
-        <div class="flex flex-wrap items-start justify-between gap-4">
-            <div class="space-y-1">
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <h1 class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">
-                        {{ __('base-tenant::metering.title') }}
-                    </h1>
-
-                    {{-- El recuento son todas las métricas de la cuenta, no las
-                         que dejan ver los filtros. --}}
-                    <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium tabular-nums text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-                        {{ $summary['total'] }}
-                    </span>
-                </div>
-
-                <p class="text-sm text-zinc-500 dark:text-zinc-400">
-                    {{ __('base-tenant::metering.description') }}
-                </p>
-            </div>
-        </div>
+        {{-- The count is every metric of the account, not the ones the
+             filters let through. --}}
+        <x-base-tenant::page.header
+            :title="__('base-tenant::metering.title')"
+            :count="$summary['total']"
+            :description="__('base-tenant::metering.description')"
+        />
     @endif
 
     {{-- Lo que hay que saber antes de recorrer la tabla: qué está tocando techo
@@ -26,25 +14,23 @@
     @if($summary['at_limit'] > 0 || $summary['approaching'] > 0)
         <div class="flex flex-wrap items-center gap-2">
             @if($summary['at_limit'] > 0)
-                <div class="flex items-center gap-2 rounded-lg border border-danger-200 bg-danger-50 px-3 py-2 text-sm text-danger-800 dark:border-danger-900 dark:bg-danger-950/40 dark:text-danger-200">
-                    <flux:icon.exclamation-circle variant="micro" />
+                <x-base-tenant::notice variant="danger">
                     {{ trans_choice('base-tenant::metering.at_limit_summary', $summary['at_limit'], ['count' => $summary['at_limit']]) }}
-                </div>
+                </x-base-tenant::notice>
             @endif
 
             @if($summary['approaching'] > 0)
-                <div class="flex items-center gap-2 rounded-lg border border-warning-200 bg-warning-50 px-3 py-2 text-sm text-warning-800 dark:border-warning-900 dark:bg-warning-950/40 dark:text-warning-200">
-                    <flux:icon.exclamation-triangle variant="micro" />
+                <x-base-tenant::notice variant="warning">
                     {{ trans_choice('base-tenant::metering.approaching_summary', $summary['approaching'], ['count' => $summary['approaching']]) }}
-                </div>
+                </x-base-tenant::notice>
             @endif
         </div>
     @endif
 
-    <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+    <x-base-tenant::panel :padded="false">
         {{-- Barra de herramientas: buscar | filtrar | ver, en ese orden y con
              las tres zonas separadas, igual que en el resto de pantallas. --}}
-        <div class="flex flex-wrap items-center gap-2 border-b border-zinc-200 bg-zinc-50/60 px-3 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/40">
+        <x-slot:toolbar>
             <div class="min-w-56 flex-1">
                 <flux:input
                     wire:model.live.debounce.300ms="search"
@@ -53,11 +39,11 @@
                     size="sm"
                     type="search"
                     :placeholder="__('base-tenant::metering.search_placeholder')"
-                    :label:sr-only="__('base-tenant::common.search')"
+                    :label="__('base-tenant::common.search')" label:sr-only
                 />
             </div>
 
-            <div class="h-5 w-px bg-zinc-200 dark:bg-zinc-700"></div>
+            <x-base-tenant::panel.divider />
 
             <flux:dropdown>
                 <flux:button size="sm" icon="funnel" icon:trailing="chevron-down">
@@ -81,7 +67,7 @@
                 </flux:menu>
             </flux:dropdown>
 
-            <div class="h-5 w-px bg-zinc-200 dark:bg-zinc-700"></div>
+            <x-base-tenant::panel.divider />
 
             {{-- Densidad sí; tamaño de página no. Las métricas las declara la
                  configuración, no crecen con el uso y esta pantalla no pagina:
@@ -102,7 +88,7 @@
                     :aria-label="__('base-tenant::common.density_compact')"
                 />
             </flux:button.group>
-        </div>
+        </x-slot:toolbar>
 
         @if($hasActiveFilters)
             @php
@@ -301,11 +287,13 @@
             {{-- Sin paginación porque no hay páginas: las métricas las declara
                  la configuración y caben enteras. El recuento sí, en el mismo
                  sitio que en el resto de pantallas. --}}
-            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 bg-zinc-50/60 px-4 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/40">
-                <p class="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
-                    {{ trans_choice('base-tenant::metering.count_summary', $metrics->count(), ['count' => $metrics->count()]) }}
-                </p>
-            </div>
+            <x-slot:footer>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <p class="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+                        {{ trans_choice('base-tenant::metering.count_summary', $metrics->count(), ['count' => $metrics->count()]) }}
+                    </p>
+                </div>
+            </x-slot:footer>
         @endif
-    </div>
+    </x-base-tenant::panel>
 </div>

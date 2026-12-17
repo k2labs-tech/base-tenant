@@ -1,17 +1,11 @@
 <div>
-    <section class="grid gap-6 md:grid-cols-3">
-        <div class="md:col-span-1">
-            <flux:heading size="lg">{{ __('base-tenant::auth.2fa.title') }}</flux:heading>
-            <flux:subheading>
-                @if ($user->hasTwoFactorEnabled())
-                    {{ __('base-tenant::auth.2fa.status_enabled') }}
-                @else
-                    {{ __('base-tenant::auth.2fa.status_disabled') }}
-                @endif
-            </flux:subheading>
-        </div>
-
-        <div class="md:col-span-2 max-w-xl space-y-6">
+    <x-base-tenant::form-section
+        :heading="__('base-tenant::auth.2fa.title')"
+        :description="$user->hasTwoFactorEnabled()
+            ? __('base-tenant::auth.2fa.status_enabled')
+            : __('base-tenant::auth.2fa.status_disabled')"
+    >
+        <div class="space-y-6">
             @if ($user->hasTwoFactorEnabled())
                 <flux:button wire:click="openDisableModal" variant="danger" icon="shield-exclamation">
                     {{ __('base-tenant::auth.2fa.disable') }}
@@ -41,7 +35,7 @@
                 </flux:button>
             @endif
         </div>
-    </section>
+    </x-base-tenant::form-section>
 
     <flux:modal wire:model="showEnableModal" name="enable-2fa" class="min-w-[22rem] md:min-w-lg">
         <div class="space-y-6">

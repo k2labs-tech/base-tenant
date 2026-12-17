@@ -1,16 +1,16 @@
 <div class="space-y-6">
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-            <flux:heading size="xl">{{ __('base-tenant::roles.title') }}</flux:heading>
-            <flux:subheading>{{ __('base-tenant::roles.description') }}</flux:subheading>
-        </div>
-
+    <x-base-tenant::page.header
+        :title="__('base-tenant::roles.title')"
+        :description="__('base-tenant::roles.description')"
+    >
         @if($canCreate)
-            <flux:button wire:click="toggleCreateForm" variant="primary" icon="plus">
-                {{ __('base-tenant::roles.new_role') }}
-            </flux:button>
+            <x-slot:actions>
+                <flux:button wire:click="toggleCreateForm" variant="primary" icon="plus">
+                    {{ __('base-tenant::roles.new_role') }}
+                </flux:button>
+            </x-slot:actions>
         @endif
-    </div>
+    </x-base-tenant::page.header>
 
     @if($showCreateForm)
         <form wire:submit="createRole" class="flex flex-col gap-3 rounded-lg border border-zinc-200 dark:border-zinc-700 p-4 sm:flex-row sm:items-end">
@@ -110,9 +110,7 @@
                     @endcan
                 </form>
             @else
-                <div class="rounded-lg border border-dashed border-zinc-300 dark:border-zinc-600 p-8 text-center">
-                    <flux:text>{{ __('base-tenant::roles.select_role') }}</flux:text>
-                </div>
+                <x-base-tenant::empty-state :heading="__('base-tenant::roles.select_role')" />
             @endif
         </div>
     </div>

@@ -1,18 +1,15 @@
 <div class="space-y-6">
-    <div>
-        <flux:heading size="xl">{{ __('base-tenant::settings.title') }}</flux:heading>
-        <flux:subheading>{{ __('base-tenant::settings.description') }}</flux:subheading>
-    </div>
+    <x-base-tenant::page.header
+        :title="__('base-tenant::settings.title')"
+        :description="__('base-tenant::settings.description')"
+    />
 
     @if(! $account)
-        <div class="rounded-lg border border-dashed border-zinc-300 dark:border-zinc-600 p-8 text-center">
-            <flux:text>{{ __('base-tenant::settings.no_account') }}</flux:text>
-        </div>
+        <x-base-tenant::empty-state :heading="__('base-tenant::settings.no_account')" />
     @elseif($schemas->isEmpty())
-        <div class="rounded-lg border border-dashed border-zinc-300 dark:border-zinc-600 p-8 text-center">
-            <flux:text>{{ __('base-tenant::settings.no_schemas') }}</flux:text>
+        <x-base-tenant::empty-state :heading="__('base-tenant::settings.no_schemas')">
             <pre class="mt-3 inline-block rounded bg-zinc-100 dark:bg-zinc-800 p-3 text-left text-xs text-zinc-600 dark:text-zinc-300">Settings::register(BrandSettings::class);</pre>
-        </div>
+        </x-base-tenant::empty-state>
     @else
         {{-- Maestro-detalle: la columna izquierda son los grupos registrados, no
              la explicación de un bloque, así que no es el patrón de secciones. --}}

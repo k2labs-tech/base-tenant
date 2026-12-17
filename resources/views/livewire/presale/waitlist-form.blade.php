@@ -11,7 +11,7 @@
                     wire:model="email"
                     type="email"
                     :placeholder="__('base-tenant::presale.waitlist_email')"
-                    :label:sr-only="__('base-tenant::presale.waitlist_email')"
+                    :label="__('base-tenant::presale.waitlist_email')" label:sr-only
                     required
                 />
             </div>

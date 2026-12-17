@@ -1,10 +1,8 @@
-<section class="grid gap-6 md:grid-cols-3">
-    <div class="md:col-span-1">
-        <flux:heading size="lg">{{ __('base-tenant::app.profile.update_password') }}</flux:heading>
-        <flux:subheading>{{ __('base-tenant::app.profile.update_password_description') }}</flux:subheading>
-    </div>
-
-    <form wire:submit="updatePassword" class="md:col-span-2 max-w-xl space-y-4">
+<form wire:submit="updatePassword">
+    <x-base-tenant::form-section
+        :heading="__('base-tenant::app.profile.update_password')"
+        :description="__('base-tenant::app.profile.update_password_description')"
+    >
         <flux:input
             wire:model="current_password"
             type="password"
@@ -33,5 +31,5 @@
             <span wire:loading.remove wire:target="updatePassword">{{ __('base-tenant::app.profile.save') }}</span>
             <span wire:loading wire:target="updatePassword">{{ __('base-tenant::common.saving') }}</span>
         </flux:button>
-    </form>
-</section>
+    </x-base-tenant::form-section>
+</form>
