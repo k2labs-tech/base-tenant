@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Base\Tenant\Facades\Menu;
+use Base\Tenant\Menu\MenuBuilder;
 use Base\Tenant\Menu\SidebarGroups;
 
 /**
@@ -134,4 +135,38 @@ test('a tampered sidebar groups cookie does not break the sidebar', function () 
         ->get(route('base-tenant.dashboard'))
         ->assertOk()
         ->assertSee('data-sidebar-group="menu:settings"', false);
+});
+
+test('an application chooses the icon of its own sidebar sections', function () {
+    config([
+        'base-tenant.menu.default_menus' => ['main', 'operations', 'administration'],
+        'base-tenant.menu.section_icons' => ['operations' => 'truck'],
+    ]);
+
+    foreach (['operations', 'administration'] as $section) {
+        Menu::register($section, function (MenuBuilder $menu) use ($section): void {
+            $menu->item($section.'-home')
+                ->label('base-tenant::app.navigation.dashboard')
+                ->route('base-tenant.dashboard');
+        });
+    }
+
+    Menu::sync();
+
+    $account = $this->createAccount();
+    $admin = $this->createUser($account, 'customer-admin');
+
+    $this->actingAsTenant($admin, $account);
+
+    $html = $this->get(route('base-tenant.dashboard'))->assertOk()->getContent();
+
+    expect($html)
+        ->toContain('data-sidebar-group="menu:operations"')
+        ->toContain('data-sidebar-group="menu:administration"')
+        // truck, configured for «operations».
+        ->toContain('M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0')
+        // folder, the fallback for «administration», which has none configured.
+        ->toContain('M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h')
+        // The built-in icon of «main» survives an application map that does not mention it.
+        ->toContain('M3.75 6A2.25 2.25 0 0 1 6 3.75');
 });

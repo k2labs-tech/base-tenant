@@ -1,6 +1,6 @@
 # Configuration
 
-**Module:** core · **Package version:** v2 · **Last reviewed:** 2026-08-18
+**Module:** core · **Package version:** v2 · **Last reviewed:** 2026-12-17
 
 ## When to use this
 
@@ -43,7 +43,7 @@ those services, not an API for application code.
 | `roles` | `system`, `customer` and your own `custom` roles | see Default roles |
 | `models` | Swap in subclasses of `user`, `account`, `role`, `permission`, `user_invite` | the package models |
 | `layouts.app` / `.guest` | Blade layouts the package's Livewire pages render into | `base-tenant::layouts.app` / `.guest` |
-| `menu` | `enabled`, `cache.enabled`, `cache.ttl`, `default_menus` | `true`, `true`, `3600`, `['main','settings']` |
+| `menu` | `enabled`, `cache.enabled`, `cache.ttl`, `default_menus`, `section_icons` | `true`, `true`, `3600`, `['main','settings']`, `['main'=>'squares-2x2','settings'=>'cog-6-tooth']` |
 | `routes` | `enabled`, `prefix`, `middleware`, `auth_middleware` | `true`, `''`, `['web']`, `['web','auth','verified','base-tenant.subscription']` |
 | `routes.{auth,app,subscriptions,webhooks}.enabled` | Per-group switches; null follows `routes.enabled` | `null` |
 | `routes.auth.laravel_names` | Also register `login`, `register`, `password.confirm`, `verification.notice`… as OPTIONS-only aliases of the package screens | `false` |
