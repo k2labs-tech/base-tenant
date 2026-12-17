@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Base\Tenant\Notifications;
 
 use Base\Tenant\Metering\Metric;
+use Base\Tenant\Services\NotificationService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -26,6 +27,7 @@ class UsageThresholdReached extends Notification implements ShouldQueue
         protected int $threshold,
         protected int $value,
         protected int $limit,
+        protected ?string $accountId = null,
     ) {}
 
     public function via(object $notifiable): array
@@ -75,6 +77,7 @@ class UsageThresholdReached extends Notification implements ShouldQueue
             'category' => 'quota.warnings',
             'metric' => $this->metric->key,
             'threshold' => $this->threshold,
+            NotificationService::ACCOUNT_KEY => $this->accountId,
         ];
     }
 

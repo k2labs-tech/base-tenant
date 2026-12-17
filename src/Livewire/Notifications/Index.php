@@ -54,7 +54,7 @@ class Index extends Component
         $this->resetPage();
     }
 
-    public function markAsRead($notificationId)
+    public function markAsRead(string $notificationId)
     {
         NotificationService::markAsRead(auth()->user(), $notificationId);
         $this->dispatch('notificationRead');
@@ -86,7 +86,9 @@ class Index extends Component
     {
         $this->showDeleteModal = false;
 
-        auth()->user()->notifications()
+        // The selection comes from the browser: only what the user can see
+        // here is deleted, whatever ids it holds.
+        NotificationService::visibleTo(auth()->user())
             ->whereIn('id', $this->selectedNotifications)
             ->delete();
 
@@ -95,7 +97,7 @@ class Index extends Component
 
     public function render()
     {
-        $query = auth()->user()->notifications();
+        $query = NotificationService::visibleTo(auth()->user());
 
         // Apply priority filter
         if ($this->filterPriority !== 'all') {
@@ -123,7 +125,7 @@ class Index extends Component
             'notifications' => $notifications,
             // The header count covers the whole inbox, not the page
             // nor what the filters let through.
-            'unreadCount' => auth()->user()->unreadNotifications()->count(),
+            'unreadCount' => NotificationService::getUnreadCount(auth()->user()),
             'hasActiveFilters' => $this->search !== ''
                 || $this->filterPriority !== 'all'
                 || $this->filterReadStatus !== 'all',

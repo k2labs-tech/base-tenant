@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Base\Tenant\Notifications;
 
 use Base\Tenant\Models\AccountConnection;
+use Base\Tenant\Services\NotificationService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -74,6 +75,7 @@ class ConnectionFailing extends Notification implements ShouldQueue
             'priority' => 'high',
             'category' => 'connections',
             'provider' => $this->accountConnection->provider,
+            NotificationService::ACCOUNT_KEY => $this->accountConnection->account_id,
         ];
     }
 
