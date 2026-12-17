@@ -107,6 +107,20 @@ test('a stat is a link only when it has somewhere to go', function () {
         ->and($linked)->toContain('href="/keys"')->toContain('3 missing');
 });
 
+test('a stat value stays neutral unless a tone flags it', function () {
+    $neutral = Blade::render('<x-base-tenant::stat label="Balance" value="120" />');
+    $danger = Blade::render('<x-base-tenant::stat label="Balance" value="-120" tone="danger" />');
+    $warning = Blade::render('<x-base-tenant::stat label="Alerts" value="3" tone="warning" />');
+
+    expect($neutral)->toContain('tabular-nums text-zinc-900 dark:text-white')
+        ->not->toContain('text-danger-600')
+        ->not->toContain('text-warning-600')
+        ->not->toContain('text-success-600')
+        ->not->toContain('text-info-600')
+        ->and($danger)->toContain('tabular-nums text-danger-600 dark:text-danger-400')->not->toContain('text-zinc-900')
+        ->and($warning)->toContain('tabular-nums text-warning-600 dark:text-warning-400');
+});
+
 test('a sortable column calls the sort action and marks the sorted one', function () {
     $sorted = Blade::render('<x-base-tenant::table.column sortable="name" sorted="name" direction="desc">Name</x-base-tenant::table.column>');
     $other = Blade::render('<x-base-tenant::table.column sortable="email" sorted="name" action="sortBy">Email</x-base-tenant::table.column>');
