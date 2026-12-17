@@ -133,7 +133,8 @@ test('cada superficie clara lleva su pareja oscura en el mismo ámbito de clases
 
     /** Excepciones razonadas línea a línea; el motivo está en el docblock. */
     $exentasPorLinea = [
-        'livewire/two-factor-authentication.blade.php' => [58],
+        // The QR code box, which must stay light to remain scannable.
+        'livewire/two-factor-authentication.blade.php' => [52],
     ];
 
     /** Parte un token en [cadena de variantes, utilidad base]. */
