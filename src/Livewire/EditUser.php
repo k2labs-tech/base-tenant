@@ -16,6 +16,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -169,8 +170,8 @@ class EditUser extends Component
             'locale' => $this->locale,
             'currency' => $this->currency,
             'decimal_places' => $this->decimal_places,
-            'decimals_separator' => $this->decimals_separator,
-            'thousands_separator' => $this->thousands_separator,
+            'decimals_separator' => static::separatorOrNull($this->decimals_separator),
+            'thousands_separator' => static::separatorOrNull($this->thousands_separator),
             'date_format' => $this->date_format,
             'time_format' => $this->time_format,
             'must_change_password' => $forcePasswordChange,
@@ -221,16 +222,22 @@ class EditUser extends Component
 
         $this->authorize('update', $this->user);
 
-        $this->user->update($this->validate([
+        $preferences = $this->validate([
             'timezone' => ['nullable', 'string'],
             'locale' => ['nullable', 'string', 'max:5'],
             'currency' => ['nullable', 'string', 'max:3'],
             'decimal_places' => ['nullable', 'integer', 'min:0', 'max:4'],
-            'decimals_separator' => ['nullable', 'string', 'max:1'],
-            'thousands_separator' => ['nullable', 'string', 'max:1'],
+            'decimals_separator' => ['nullable', 'string', Rule::in(['.', ',', ' '])],
+            'thousands_separator' => ['nullable', 'string', Rule::in(['.', ',', ' '])],
             'date_format' => ['nullable', 'string', 'max:20'],
             'time_format' => ['nullable', 'string', 'max:20'],
-        ]));
+        ]);
+
+        // "Automatic (by language)" is stored as no preference at all.
+        $preferences['decimals_separator'] = static::separatorOrNull($preferences['decimals_separator'] ?? null);
+        $preferences['thousands_separator'] = static::separatorOrNull($preferences['thousands_separator'] ?? null);
+
+        $this->user->update($preferences);
 
         $this->toast(
             __('base-tenant::users.preferences_updated_title'),
@@ -339,14 +346,24 @@ class EditUser extends Component
         return $account->force_password_change === true || $account->force_password_change === null;
     }
 
+    /**
+     * The select's empty option is "Automatic (by language)", which is stored
+     * as null. A space is a real separator, so only the empty string counts.
+     */
+    protected static function separatorOrNull(?string $separator): ?string
+    {
+        return $separator === null || $separator === '' ? null : $separator;
+    }
+
     protected function applyDefaults(): void
     {
         $this->timezone = UserTime::timezoneFor(null);
         $this->locale = config('app.locale', 'en');
         $this->currency = 'EUR';
         $this->decimal_places = 2;
-        $this->decimals_separator = ',';
-        $this->thousands_separator = '.';
+        // Null: numbers follow the new user's language until they pick.
+        $this->decimals_separator = null;
+        $this->thousands_separator = null;
         $this->date_format = 'd/m/Y';
         $this->time_format = 'H:i';
     }

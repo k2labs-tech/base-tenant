@@ -636,8 +636,8 @@ $user->currency = 'USD';
 $user->date_format = 'd/m/Y';
 $user->time_format = 'H:i:s';
 $user->decimal_places = 2;
-$user->decimals_separator = '.';
-$user->thousands_separator = ',';
+$user->decimals_separator = '.';   // null (the default): follow the locale
+$user->thousands_separator = ',';  // null (the default): follow the locale
 $user->save();
 
 // Apply preferences
