@@ -72,6 +72,20 @@ test('user initials are generated correctly', function () {
     expect($user->initials)->toBe('JD');
 });
 
+test('user initials keep accented letters whole', function (string $name, string $initials) {
+    $user = User::factory()->make(['name' => $name]);
+
+    expect($user->initials)->toBe($initials)
+        ->and($user->initials())->toBe($initials)
+        ->and(mb_check_encoding($user->initials, 'UTF-8'))->toBeTrue();
+})->with([
+    'accented first and last names' => ['Ángel Núñez', 'ÁN'],
+    'lowercase accented names' => ['élodie ñúñez', 'ÉÑ'],
+    'a single word starting with an accent' => ['Óscar', 'ÓS'],
+    'accented capitals inside one word' => ['ÁlvaroÑúñez', 'ÁÑ'],
+    'extra spaces around and between words' => ['  Íñigo   Úbeda ', 'ÍÚ'],
+]);
+
 test('user can enable two factor authentication', function () {
     $user = User::factory()->create();
 
