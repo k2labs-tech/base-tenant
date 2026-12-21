@@ -3,6 +3,11 @@
     line of context below (a trend, a limit, a date).
 
     <x-base-tenant::stat :label="__('...')" :value="$count" icon="users" :hint="__('...')" />
+
+    `tone` (success, warning, danger, info) colours the value to flag it: a
+    negative balance, an alert count. Left null, the value stays neutral.
+
+    <x-base-tenant::stat :label="__('...')" :value="$balance" :tone="$balance < 0 ? 'danger' : null" />
 --}}
 @props([
     'label',
@@ -10,7 +15,18 @@
     'hint' => null,
     'icon' => null,
     'href' => null,
+    'tone' => null,
 ])
+
+@php
+    $valueClasses = match ($tone) {
+        'success' => 'text-success-600 dark:text-success-400',
+        'warning' => 'text-warning-600 dark:text-warning-400',
+        'danger' => 'text-danger-600 dark:text-danger-400',
+        'info' => 'text-info-600 dark:text-info-400',
+        default => 'text-zinc-900 dark:text-white',
+    };
+@endphp
 
 <{{ $href ? 'a' : 'div' }}
     @if($href) href="{{ $href }}" wire:navigate @endif
@@ -20,7 +36,7 @@
     <div class="flex items-start justify-between gap-3">
         <div class="min-w-0">
             <p class="text-sm font-medium text-zinc-500 dark:text-zinc-400">{{ $label }}</p>
-            <p class="mt-1 text-2xl font-semibold tabular-nums text-zinc-900 dark:text-white">{{ $value }}</p>
+            <p class="mt-1 text-2xl font-semibold tabular-nums {{ $valueClasses }}">{{ $value }}</p>
         </div>
 
         @if($icon)
