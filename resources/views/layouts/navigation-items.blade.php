@@ -6,35 +6,37 @@
     // `flux:sidebar.group` only renders the flyout dropdown (the only thing visible
     // with the sidebar collapsed) when the group has an icon. A section without an icon
     // disappears completely when collapsed, so there is always a fallback one.
-    $iconosDeSeccion = [
+    // `base-tenant.menu.section_icons` lets the application choose its own icons and
+    // override these built-in ones.
+    $sectionIcons = array_merge([
         // Grid of panels: the workspace, where the day-to-day lives.
         'main' => 'squares-2x2',
         // The same cog the user menu uses for settings.
         'settings' => 'cog-6-tooth',
-    ];
+    ], (array) config('base-tenant.menu.section_icons', []));
 
-    $secciones = collect(config('base-tenant.menu.default_menus', ['main', 'settings']))
-        ->map(fn (string $clave): array => [
-            'clave' => $clave,
-            'icono' => $iconosDeSeccion[$clave] ?? 'folder',
-            'items' => Menu::tree($clave),
+    $sections = collect(config('base-tenant.menu.default_menus', ['main', 'settings']))
+        ->map(fn (string $key): array => [
+            'key' => $key,
+            'icon' => $sectionIcons[$key] ?? 'folder',
+            'items' => Menu::tree($key),
         ])
-        ->filter(fn (array $seccion): bool => $seccion['items']->isNotEmpty());
+        ->filter(fn (array $section): bool => $section['items']->isNotEmpty());
 
     // Inherited by every navigation-item `@include`, nested groups included.
     $sidebarGroups = new SidebarGroups;
 @endphp
 
 <flux:sidebar.nav>
-    @foreach($secciones as $seccion)
+    @foreach($sections as $section)
         <flux:sidebar.group
             expandable
-            :icon="$seccion['icono']"
-            :heading="__('base-tenant::menus.names.'.$seccion['clave'])"
-            :expanded="$sidebarGroups->expanded('menu:'.$seccion['clave'], true)"
-            data-sidebar-group="menu:{{ $seccion['clave'] }}"
+            :icon="$section['icon']"
+            :heading="__('base-tenant::menus.names.'.$section['key'])"
+            :expanded="$sidebarGroups->expanded('menu:'.$section['key'], true)"
+            data-sidebar-group="menu:{{ $section['key'] }}"
         >
-            @foreach($seccion['items'] as $item)
+            @foreach($section['items'] as $item)
                 @include('base-tenant::layouts.navigation-item', ['item' => $item])
             @endforeach
         </flux:sidebar.group>

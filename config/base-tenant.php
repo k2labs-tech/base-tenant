@@ -760,6 +760,14 @@ return [
 
         // Menus the package registers out of the box.
         'default_menus' => ['main', 'settings'],
+
+        // Sidebar icon (a heroicon name) per section of `default_menus`. Merged
+        // over the built-in ones below; a section missing here gets 'folder'. The
+        // icon is what keeps a section reachable with the sidebar collapsed.
+        'section_icons' => [
+            'main' => 'squares-2x2',
+            'settings' => 'cog-6-tooth',
+        ],
     ],
 
     /*
