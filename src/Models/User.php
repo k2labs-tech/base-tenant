@@ -211,19 +211,21 @@ class User extends Authenticatable
      */
     public function getInitialsAttribute(): string
     {
-        $words = explode(' ', $this->name);
+        $name = trim((string) $this->name);
+        $words = preg_split('/\s+/u', $name, -1, PREG_SPLIT_NO_EMPTY) ?: [];
 
         if (count($words) >= 2) {
-            return strtoupper(substr($words[0], 0, 1).substr(end($words), 0, 1));
+            return mb_strtoupper(mb_substr($words[0], 0, 1).mb_substr(end($words), 0, 1));
         }
 
-        preg_match_all('#([A-Z]+)#', $this->name, $capitals);
+        preg_match_all('/\p{Lu}+/u', $name, $capitals);
+        $capitals = $capitals[0] ?? [];
 
-        if (count($capitals[1]) >= 2) {
-            return substr(implode('', $capitals[1]), 0, 2);
+        if (count($capitals) >= 2) {
+            return mb_substr(implode('', $capitals), 0, 2);
         }
 
-        return strtoupper(substr($this->name, 0, 2));
+        return mb_strtoupper(mb_substr($name, 0, 2));
     }
 
     /**
