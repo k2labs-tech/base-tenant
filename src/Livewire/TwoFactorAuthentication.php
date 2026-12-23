@@ -234,7 +234,7 @@ class TwoFactorAuthentication extends Component
 
             Flux::toast(
                 variant: 'success',
-                heading: __('base-tenant::auth.2fa.recovery_codes_regenerated'),
+                text: __('base-tenant::auth.2fa.recovery_codes_regenerated'),
             );
         }
 
