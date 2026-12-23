@@ -21,6 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   default, and null means "by language" (English 1,234.56, Spanish
   1.234,56). A migration turns rows holding the old `,`/`.` default into
   null. The preferences and user forms offer "Automatic (by language)".
+- **Recovery codes need the password to be seen again.** The two-factor
+  screen no longer loads them on every profile page: they are shown right
+  after enabling or regenerating, and afterwards "View" and "Regenerate" ask
+  for the current password (5 attempts per minute). Closing the modal clears
+  them, and the download reads them from storage and only while they are
+  revealed.
 
 ### Planned
 - Outbox with deduplication, retries and a visible dead-letter queue
