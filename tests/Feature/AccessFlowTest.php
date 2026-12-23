@@ -224,18 +224,19 @@ test('gastar un código de Fortify lo invalida y deja el resto cifrado', functio
         ->and($usuario->fresh()->two_factor_recovery_codes)->toBe(['klmno-pqrst']);
 });
 
-test('los códigos del paquete siguen guardándose como JSON', function () {
-    $usuario = $this->createUser();
-    $usuario->enableTwoFactorAuthentication('secreto');
+test('the package stores recovery codes encrypted', function () {
+    $user = $this->createUser();
+    $user->enableTwoFactorAuthentication('secret');
 
-    $guardado = DB::table('users')->where('id', $usuario->getKey())->value('two_factor_recovery_codes');
+    $stored = DB::table('users')->where('id', $user->getKey())->value('two_factor_recovery_codes');
 
-    expect(json_decode($guardado, true))->toBe($usuario->fresh()->two_factor_recovery_codes)
-        ->and($usuario->fresh()->two_factor_recovery_codes)->toHaveCount(8);
+    expect(json_decode($stored, true))->toBeNull()
+        ->and(json_decode(decrypt($stored), true))->toBe($user->fresh()->two_factor_recovery_codes)
+        ->and($user->fresh()->two_factor_recovery_codes)->toHaveCount(8);
 
-    $usuario->disableTwoFactorAuthentication();
+    $user->disableTwoFactorAuthentication();
 
-    expect($usuario->fresh()->two_factor_recovery_codes)->toBeNull();
+    expect($user->fresh()->two_factor_recovery_codes)->toBeNull();
 });
 
 test('un usuario que viene de Fortify entra con un código de recuperación', function () {
