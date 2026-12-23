@@ -375,17 +375,14 @@ class User extends Authenticatable
     }
 
     /**
-     * The recovery codes, whichever way they were stored.
+     * The recovery codes, encrypted at rest.
      *
-     * The package writes them as plain JSON. Laravel Fortify writes
-     * `encrypt(json_encode($codes))` into the same column, so an application
-     * that moves from Fortify brings rows the old `array` cast read as null,
-     * and every one of those users lost their way back in. Both are read now.
-     *
-     * Writing keeps the format the row already had: a Fortify row stays
-     * encrypted when a code is spent or the set regenerated, and a package row
-     * stays plain JSON, as in 3.0. Nothing is rewritten on read — a getter that
-     * saves would turn every page that shows the codes into a write.
+     * They are written as `encrypt(json_encode($codes))`, the same format
+     * Laravel Fortify uses, so a copy of the database alone does not hand out
+     * a way past two-factor authentication. Rows the package wrote as plain
+     * JSON before 3.x are still read; the migration
+     * `encrypt_two_factor_recovery_codes` rewrites them, and any left over is
+     * encrypted the next time a code is spent or the set regenerated.
      */
     protected function twoFactorRecoveryCodes(): Attribute
     {
@@ -396,11 +393,7 @@ class User extends Authenticatable
                     return null;
                 }
 
-                $json = json_encode($codes);
-
-                return static::recoveryCodesAreEncrypted($this->attributes['two_factor_recovery_codes'] ?? null)
-                    ? encrypt($json)
-                    : $json;
+                return encrypt(json_encode($codes));
             },
         );
     }
