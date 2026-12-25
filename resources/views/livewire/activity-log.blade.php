@@ -16,36 +16,24 @@
 
 <div class="space-y-5">
     @if($heading ?? true)
-        <div class="flex flex-wrap items-start justify-between gap-4">
-            <div class="space-y-1">
-                <div class="flex items-center gap-2.5">
-                    <h1 class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">
-                        {{ __('base-tenant::activity.title') }}
-                    </h1>
-
-                    {{-- El recuento son las entradas que alcanza quien mira, sin
-                         filtros: el tamaño del registro es en sí un dato. --}}
-                    <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium tabular-nums text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-                        {{ $summary['total'] }}
-                    </span>
-                </div>
-
-                <p class="text-sm text-zinc-500 dark:text-zinc-400">
-                    {{ __('base-tenant::activity.description_line') }}
-                </p>
-            </div>
-        </div>
+        {{-- The count is every entry the viewer can reach, unfiltered: the
+             size of the log is itself a fact. --}}
+        <x-base-tenant::page.header
+            :title="__('base-tenant::activity.title')"
+            :count="$summary['total']"
+            :description="__('base-tenant::activity.description_line')"
+        />
     @endif
 
     {{-- Aquí no hay tira de contexto a propósito: en un registro todas las
          entradas pesan lo mismo y ninguna pide nada. Una tira que dijera
          «hay entradas» no añadiría nada que no diga ya el recuento. --}}
 
-    <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+    <x-base-tenant::panel :padded="false">
         {{-- Barra de herramientas: buscar | filtrar | ver. Siempre en ese
              orden y siempre separadas, para que no se confunda lo que acota
              la lista con lo que cambia cómo se mira. --}}
-        <div class="flex flex-wrap items-center gap-2 border-b border-zinc-200 bg-zinc-50/60 px-3 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/40">
+        <x-slot:toolbar>
             <div class="min-w-56 flex-1">
                 <flux:input
                     wire:model.live.debounce.300ms="search"
@@ -54,11 +42,11 @@
                     size="sm"
                     type="search"
                     :placeholder="__('base-tenant::activity.search_placeholder')"
-                    :label:sr-only="__('base-tenant::common.search')"
+                    :label="__('base-tenant::common.search')" label:sr-only
                 />
             </div>
 
-            <div class="h-5 w-px bg-zinc-200 dark:bg-zinc-700"></div>
+            <x-base-tenant::panel.divider />
 
             <flux:dropdown>
                 <flux:button size="sm" icon="funnel" icon:trailing="chevron-down">
@@ -143,7 +131,7 @@
                 </flux:menu>
             </flux:dropdown>
 
-            <div class="h-5 w-px bg-zinc-200 dark:bg-zinc-700"></div>
+            <x-base-tenant::panel.divider />
 
             {{-- Densidad: quien revisa el registro a diario lo quiere compacto. --}}
             <flux:button.group>
@@ -163,12 +151,12 @@
                 />
             </flux:button.group>
 
-            <flux:select wire:model.live="perPage" size="sm" class="w-20" :label:sr-only="__('base-tenant::common.per_page')">
+            <flux:select wire:model.live="perPage" size="sm" class="w-20" :label="__('base-tenant::common.per_page')" label:sr-only>
                 @foreach($perPageOptions as $option)
                     <flux:select.option value="{{ $option }}">{{ $option }}</flux:select.option>
                 @endforeach
             </flux:select>
-        </div>
+        </x-slot:toolbar>
 
         @if($hasActiveFilters)
             <div class="flex flex-wrap items-center gap-2 border-b border-zinc-200 px-3 py-2 dark:border-zinc-800">
@@ -391,17 +379,19 @@
                 </table>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 bg-zinc-50/60 px-4 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/40">
-                <p class="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
-                    {{ __('base-tenant::common.showing', [
-                        'from' => $activities->firstItem(),
-                        'to' => $activities->lastItem(),
-                        'total' => $activities->total(),
-                    ]) }}
-                </p>
+            <x-slot:footer>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <p class="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+                        {{ __('base-tenant::common.showing', [
+                            'from' => $activities->firstItem(),
+                            'to' => $activities->lastItem(),
+                            'total' => $activities->total(),
+                        ]) }}
+                    </p>
 
-                <div>{{ $activities->links() }}</div>
-            </div>
+                    <div>{{ $activities->links() }}</div>
+                </div>
+            </x-slot:footer>
         @endif
-    </div>
+    </x-base-tenant::panel>
 </div>

@@ -1,36 +1,23 @@
 <div class="space-y-5">
     @if($heading ?? true)
-        <div class="flex flex-wrap items-start justify-between gap-4">
-            <div class="space-y-1">
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <h1 class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">
-                        {{ __('base-tenant::languages.title') }}
-                    </h1>
-
-                    <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium tabular-nums text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-                        {{ $summary['enabled'] }}/{{ $summary['total'] }}
-                    </span>
-                </div>
-
-                <p class="text-sm text-zinc-500 dark:text-zinc-400">
-                    {{ __('base-tenant::languages.description') }}
-                </p>
-            </div>
-        </div>
+        <x-base-tenant::page.header
+            :title="__('base-tenant::languages.title')"
+            :count="$summary['enabled'].'/'.$summary['total']"
+            :description="__('base-tenant::languages.description')"
+        />
     @endif
 
     {{-- Un idioma activo por debajo del 100 % enseña frases del idioma de
          respaldo a usuarios reales. Es una decisión legítima, pero tiene que
          verse desde arriba y no descubrirse por un aviso de un cliente. --}}
     @if($summary['incomplete'] > 0)
-        <div class="flex items-center gap-2 rounded-lg border border-warning-200 bg-warning-50 px-3 py-2 text-sm text-warning-800 dark:border-warning-900 dark:bg-warning-950/40 dark:text-warning-200">
-            <flux:icon.exclamation-triangle variant="micro" />
+        <x-base-tenant::notice variant="warning">
             {{ trans_choice('base-tenant::languages.incomplete_summary', $summary['incomplete'], ['count' => $summary['incomplete']]) }}
-        </div>
+        </x-base-tenant::notice>
     @endif
 
-    <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-        <div class="flex flex-wrap items-center gap-2 border-b border-zinc-200 bg-zinc-50/60 px-3 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/40">
+    <x-base-tenant::panel :padded="false">
+        <x-slot:toolbar>
             <div class="min-w-56 flex-1">
                 <flux:input
                     wire:model.live.debounce.300ms="search"
@@ -39,11 +26,11 @@
                     size="sm"
                     type="search"
                     :placeholder="__('base-tenant::languages.search_placeholder')"
-                    :label:sr-only="__('base-tenant::common.search')"
+                    :label="__('base-tenant::common.search')" label:sr-only
                 />
             </div>
 
-            <div class="h-5 w-px bg-zinc-200 dark:bg-zinc-700"></div>
+            <x-base-tenant::panel.divider />
 
             <flux:dropdown>
                 <flux:button size="sm" icon="funnel" icon:trailing="chevron-down">
@@ -67,7 +54,7 @@
                 </flux:menu>
             </flux:dropdown>
 
-            <div class="h-5 w-px bg-zinc-200 dark:bg-zinc-700"></div>
+            <x-base-tenant::panel.divider />
 
             <flux:button.group>
                 <flux:button
@@ -85,7 +72,7 @@
                     :aria-label="__('base-tenant::common.density_compact')"
                 />
             </flux:button.group>
-        </div>
+        </x-slot:toolbar>
 
         @if($hasActiveFilters)
             <div class="flex flex-wrap items-center gap-2 border-b border-zinc-200 px-3 py-2 dark:border-zinc-800">
@@ -269,15 +256,17 @@
                 </table>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 bg-zinc-50/60 px-4 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/40">
-                <p class="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
-                    {{ trans_choice('base-tenant::languages.count_summary', $languages->count(), ['count' => $languages->count()]) }}
-                </p>
+            <x-slot:footer>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <p class="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+                        {{ trans_choice('base-tenant::languages.count_summary', $languages->count(), ['count' => $languages->count()]) }}
+                    </p>
 
-                <p class="text-xs text-zinc-500 dark:text-zinc-400">
-                    {{ __('base-tenant::languages.measured_against', ['locale' => $reference]) }}
-                </p>
-            </div>
+                    <p class="text-xs text-zinc-500 dark:text-zinc-400">
+                        {{ __('base-tenant::languages.measured_against', ['locale' => $reference]) }}
+                    </p>
+                </div>
+            </x-slot:footer>
         @endif
-    </div>
+    </x-base-tenant::panel>
 </div>

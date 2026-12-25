@@ -12,6 +12,61 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - API routes with per-account keys, scopes and rate limits
 - Trace id propagation and structured JSON logging
 
+## [3.4.0] - 2026-12-25
+
+Run `php artisan migrate` after updating: three migrations on `users`. See
+[UPGRADE.md](UPGRADE.md).
+
+### Added
+
+- **A product can refuse an invitation.** `InvitationAccepting` is dispatched
+  before an invitation is accepted, and before a newcomer invited by email is
+  registered. A listener throws `InvitationException::refused($reason)` to
+  stop it: nothing is written and the person sees the reason.
+- **Several people invited at once.** The invitation screen takes a list of
+  addresses and says which ones were left out and why.
+- **Layout components for host screens:** `page.header`, `panel`,
+  `form-section`, `notice`, `empty-state`, `stat` (with an optional tone) and
+  `table.column`. The package's screens are built with them.
+- **`base-tenant.features.enabled` and `base-tenant.settings.enabled`** switch
+  off the feature overrides and account settings screens.
+- **`base-tenant.menu.section_icons`** chooses the icon of each sidebar
+  section.
+
+### Changed
+
+- **Numbers follow the user's language unless they picked a format.** The
+  `decimals_separator` and `thousands_separator` columns are nullable with no
+  default, and null means "by language" (English 1,234.56, Spanish
+  1.234,56). A migration turns rows holding the old `,`/`.` default into
+  null. The preferences and user forms offer "Automatic (by language)".
+- **Recovery codes need the password to be seen again.** The two-factor
+  screen no longer loads them on every profile page: they are shown right
+  after enabling or regenerating, and afterwards "View" and "Regenerate" ask
+  for the current password (5 attempts per minute). Closing the modal clears
+  them, and the download reads them from storage and only while they are
+  revealed.
+- **The notification bell and page show the current account only**, plus the
+  notifications about no account.
+- **Only the owner of an account can transfer its ownership**, and only to a
+  member.
+- Sidebar groups remember whether they were collapsed.
+
+### Fixed
+
+- **Recovery codes were stored as plain JSON.** They are encrypted at rest,
+  and a migration encrypts the existing ones. The codes do not change.
+- **Turning on two-factor authentication failed at random** when the encrypted
+  secret did not fit in `varchar(255)`. The column is now `text`.
+- **Searching and filtering notifications failed on PostgreSQL**, whose JSON
+  operators do not read a text column. `Support\JsonText::key()` casts it.
+- User initials keep accented letters whole.
+- Only `is_admin` users are marked as system administrators in the user list.
+- Membership checks stay constrained while the account is being resolved.
+- The profile leaves out the blocks of modules that are off.
+- Untranslated texts in the notification bell, role badges and preferences.
+- The invitation email names the account in its subject.
+
 ## [3.3.1] - 2026-11-05
 
 ### Fixed

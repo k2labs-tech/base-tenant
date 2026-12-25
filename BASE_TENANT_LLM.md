@@ -142,8 +142,8 @@ $this->belongsTo(config('base-tenant.models.account', Account::class))
 | locale | string | yes | null | e.g. 'en', 'es' |
 | currency | string | yes | null | e.g. 'USD' |
 | decimal_places | integer | yes | null | |
-| decimals_separator | string | yes | null | '.' or ',' |
-| thousands_separator | string | yes | null | '.' or ',' |
+| decimals_separator | string | yes | null | '.', ',' or ' '; null follows the user's locale |
+| thousands_separator | string | yes | null | '.', ',' or ' '; null follows the user's locale |
 | timezone | string | yes | null | e.g. 'Europe/Madrid' |
 | date_format | string | yes | null | e.g. 'd/m/Y' |
 | time_format | string | yes | null | |

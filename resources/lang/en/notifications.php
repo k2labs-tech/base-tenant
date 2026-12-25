@@ -21,6 +21,9 @@ return [
     'mark_one_as_read' => 'Mark as read',
     'select_one' => 'Select this notification',
 
+    'bell_empty' => 'No notifications yet',
+    'view_all' => 'View all notifications',
+
     'empty_title' => 'No notifications',
     'empty_description' => 'Nothing has needed your attention yet. When something does, it lands here.',
 

@@ -1,6 +1,6 @@
 # Conventions
 
-**Module:** core · **Package version:** v2 · **Last reviewed:** 2026-08-12
+**Module:** core · **Package version:** v2 · **Last reviewed:** 2026-12-17
 
 ## When to use this
 
@@ -98,6 +98,23 @@ Then `php artisan k2labs-base:sync-menus`.
 **Trap:** the label is stored in the database as the key. Never store a
 translated string — the account would be stuck in whatever language the
 command ran in.
+
+Each section of `base-tenant.menu.default_menus` is a sidebar group with an
+icon, which is what keeps it reachable with the sidebar collapsed. Choose them
+in `base-tenant.menu.section_icons` (section key => heroicon name); they are
+merged over the built-in `main` and `settings` ones, and a section without one
+gets `folder`.
+
+```php
+'menu' => [
+    'default_menus' => ['operations', 'master_data', 'administration'],
+    'section_icons' => [
+        'operations' => 'truck',
+        'master_data' => 'circle-stack',
+        'administration' => 'cog-6-tooth',
+    ],
+],
+```
 
 A badge is resolved when the page renders. After an action that changes it
 without leaving the page, `$this->dispatch('menu-badges-refresh')`: the sidebar

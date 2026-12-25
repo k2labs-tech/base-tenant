@@ -9,14 +9,15 @@
         wire:navigate
     >{{ $item['title'] }}</flux:sidebar.item>
 @else
-    {{-- Una entrada con hijos sin icono propio se quedaría invisible al plegar
-         la barra: `flux:sidebar.group` esconde el desplegable y no pone nada en
-         su lugar. `folder` es el sustituto neutro para ese caso. --}}
+    {{-- An entry with children and no icon of its own would turn invisible when
+         the sidebar collapses: `flux:sidebar.group` hides the dropdown and puts
+         nothing in its place. `folder` is the neutral stand-in for that case. --}}
     <flux:sidebar.group
         expandable
         :icon="$item['icon'] ?? 'folder'"
         :heading="$item['title']"
-        :expanded="$item['active']"
+        :expanded="($sidebarGroups ?? new \Base\Tenant\Menu\SidebarGroups)->expanded('item:'.($item['key'] ?? $item['title']), $item['active'])"
+        data-sidebar-group="item:{{ $item['key'] ?? $item['title'] }}"
     >
         @foreach($item['children'] as $hijo)
             @include('base-tenant::layouts.navigation-item', ['item' => $hijo])

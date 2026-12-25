@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Base\Tenant\Events\InvitationAccepting;
+use Base\Tenant\Exceptions\InvitationException;
 use Base\Tenant\Facades\Tenant;
 use Base\Tenant\Livewire\Auth\Register;
 use Base\Tenant\Models\Account;
@@ -9,6 +11,7 @@ use Base\Tenant\Models\Role;
 use Base\Tenant\Models\User;
 use Base\Tenant\Models\UserInvite;
 use Base\Tenant\Services\InvitationService;
+use Illuminate\Support\Facades\Event;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -135,4 +138,49 @@ test('an invited registration is bound to the invited address', function () {
         ->assertHasErrors('email');
 
     expect(User::where('email', 'impostor@example.com')->exists())->toBeFalse();
+});
+
+test('a listener can refuse an invitation before anything is written', function () {
+    $account = $this->createAccount();
+    $inviter = $this->createUser($account, 'customer-admin');
+    $role = Role::where('name', 'customer-user')->firstOrFail();
+    $invite = Tenant::runFor(
+        $account,
+        fn (): UserInvite => InvitationService::send('newcomer@example.com', $account->getKey(), $role->getKey(), $inviter)
+    );
+    $newcomer = User::factory()->create(['account_id' => null, 'email' => 'newcomer@example.com']);
+
+    Event::listen(InvitationAccepting::class, function (InvitationAccepting $event) {
+        throw InvitationException::refused('The account is full.');
+    });
+
+    expect(fn () => InvitationService::accept($invite, $newcomer))
+        ->toThrow(InvitationException::class, 'The account is full.');
+
+    expect($invite->fresh()->accepted_at)->toBeNull()
+        ->and($newcomer->fresh()->account_id)->toBeNull()
+        ->and($newcomer->accounts()->count())->toBe(0);
+});
+
+test('a refused invitation stops the registration before the user is created', function () {
+    $account = $this->createAccount();
+    $inviter = $this->createUser($account, 'customer-admin');
+    $role = Role::where('name', 'customer-user')->firstOrFail();
+    $invite = Tenant::runFor(
+        $account,
+        fn (): UserInvite => InvitationService::send('newcomer@example.com', $account->getKey(), $role->getKey(), $inviter)
+    );
+    InvitationService::remember($invite);
+
+    Event::listen(InvitationAccepting::class, fn () => throw InvitationException::refused('The account is full.'));
+
+    Livewire::test(Register::class)
+        ->set('name', 'Newcomer')
+        ->set('email', 'newcomer@example.com')
+        ->set('password', 'a-Long-password-123')
+        ->set('password_confirmation', 'a-Long-password-123')
+        ->call('register')
+        ->assertHasErrors('email');
+
+    expect(User::where('email', 'newcomer@example.com')->exists())->toBeFalse();
 });

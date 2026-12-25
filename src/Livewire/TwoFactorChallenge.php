@@ -13,11 +13,11 @@ use Livewire\Component;
 use PragmaRX\Google2FA\Google2FA;
 
 /**
- * Sin este atributo Livewire cae en el layout por defecto de la aplicación, que
- * este paquete no trae: la pantalla a la que redirige el acceso cuando hay
- * segundo factor respondía con un 500 y dejaba el inicio de sesión sin salida.
- * El layout sale de `layouts.guest`; el `->layout()` que había en `render()`
- * nunca se aplicaba, porque el atributo de clase lo pisa.
+ * Without this attribute Livewire falls back to the application's default layout,
+ * which this package does not ship: the screen login redirects to when there is
+ * a second factor answered with a 500 and left sign-in with no way out.
+ * The layout comes from `layouts.guest`; the `->layout()` that used to be in
+ * `render()` was never applied, because the class attribute overrides it.
  */
 #[GuestLayout]
 class TwoFactorChallenge extends Component

@@ -1,17 +1,11 @@
 <div>
-    <section class="grid gap-6 md:grid-cols-3">
-        <div class="md:col-span-1">
-            <flux:heading size="lg">{{ __('base-tenant::auth.2fa.title') }}</flux:heading>
-            <flux:subheading>
-                @if ($user->hasTwoFactorEnabled())
-                    {{ __('base-tenant::auth.2fa.status_enabled') }}
-                @else
-                    {{ __('base-tenant::auth.2fa.status_disabled') }}
-                @endif
-            </flux:subheading>
-        </div>
-
-        <div class="md:col-span-2 max-w-xl space-y-6">
+    <x-base-tenant::form-section
+        :heading="__('base-tenant::auth.2fa.title')"
+        :description="$user->hasTwoFactorEnabled()
+            ? __('base-tenant::auth.2fa.status_enabled')
+            : __('base-tenant::auth.2fa.status_disabled')"
+    >
+        <div class="space-y-6">
             @if ($user->hasTwoFactorEnabled())
                 <flux:button wire:click="openDisableModal" variant="danger" icon="shield-exclamation">
                     {{ __('base-tenant::auth.2fa.disable') }}
@@ -26,11 +20,11 @@
                     </div>
 
                     <div class="flex flex-wrap gap-3">
-                        <flux:button wire:click="$set('showRecoveryCodesModal', true)" size="sm">
+                        <flux:button wire:click="openViewRecoveryCodesModal" size="sm">
                             {{ __('base-tenant::auth.2fa.view_recovery_codes') }}
                         </flux:button>
 
-                        <flux:button wire:click="regenerateRecoveryCodes" size="sm">
+                        <flux:button wire:click="openRegenerateRecoveryCodesModal" size="sm">
                             {{ __('base-tenant::auth.2fa.regenerate_codes') }}
                         </flux:button>
                     </div>
@@ -41,7 +35,7 @@
                 </flux:button>
             @endif
         </div>
-    </section>
+    </x-base-tenant::form-section>
 
     <flux:modal wire:model="showEnableModal" name="enable-2fa" class="min-w-[22rem] md:min-w-lg">
         <div class="space-y-6">
@@ -125,7 +119,39 @@
         </div>
     </flux:modal>
 
-    <flux:modal wire:model="showRecoveryCodesModal" name="recovery-codes" class="min-w-[22rem]">
+    <flux:modal wire:model="showRecoveryCodesPasswordModal" name="recovery-codes-password" class="min-w-[22rem]">
+        <div class="space-y-6">
+            <div>
+                <flux:heading size="lg">{{ __('base-tenant::auth.2fa.recovery_codes_password_title') }}</flux:heading>
+                <flux:subheading>{{ __('base-tenant::auth.2fa.recovery_codes_password_description') }}</flux:subheading>
+            </div>
+
+            <flux:input
+                wire:model="password"
+                type="password"
+                :label="__('base-tenant::auth.2fa.confirm_password')"
+                autocomplete="current-password"
+                viewable
+            />
+
+            <div class="flex justify-end gap-3">
+                <flux:modal.close>
+                    <flux:button variant="ghost">{{ __('base-tenant::common.cancel') }}</flux:button>
+                </flux:modal.close>
+
+                <flux:button wire:click="confirmRecoveryCodesPassword" variant="primary">
+                    <span wire:loading.remove wire:target="confirmRecoveryCodesPassword">
+                        {{ $recoveryCodesIntent === 'regenerate'
+                            ? __('base-tenant::auth.2fa.regenerate_codes')
+                            : __('base-tenant::auth.2fa.view_recovery_codes') }}
+                    </span>
+                    <span wire:loading wire:target="confirmRecoveryCodesPassword">{{ __('base-tenant::common.processing') }}</span>
+                </flux:button>
+            </div>
+        </div>
+    </flux:modal>
+
+    <flux:modal wire:model="showRecoveryCodesModal" @close="closeRecoveryCodes" name="recovery-codes" class="min-w-[22rem]">
         <div class="space-y-6">
             <flux:heading size="lg">{{ __('base-tenant::auth.2fa.recovery_codes_title') }}</flux:heading>
 
@@ -146,9 +172,7 @@
                     {{ __('base-tenant::auth.2fa.download_codes') }}
                 </flux:button>
 
-                <flux:modal.close>
-                    <flux:button variant="primary">{{ __('base-tenant::auth.2fa.codes_saved') }}</flux:button>
-                </flux:modal.close>
+                <flux:button wire:click="closeRecoveryCodes" variant="primary">{{ __('base-tenant::auth.2fa.codes_saved') }}</flux:button>
             </div>
         </div>
     </flux:modal>

@@ -33,7 +33,14 @@ class InvitationManager extends Component
     #[Url(except: '')]
     public string $filterStatus = '';
 
-    public string $email = '';
+    /**
+     * How many addresses one submission may invite. Every address is one
+     * email, so the limit keeps a pasted list from turning into a mailing.
+     */
+    public const MAX_EMAILS_PER_BATCH = 50;
+
+    /** One or more addresses, separated by commas, semicolons or new lines. */
+    public string $emails = '';
 
     public string $selectedRole = '';
 
@@ -47,46 +54,132 @@ class InvitationManager extends Component
         $this->authorize('create', UserInvite::class);
 
         $this->validate([
-            'email' => ['required', 'email'],
+            'emails' => ['required', 'string'],
             'selectedRole' => ['required', 'exists:roles,id'],
         ]);
 
         $account = Tenant::current();
 
         if (! $account) {
-            $this->addError('email', __('base-tenant::invitations.no_account'));
+            $this->addError('emails', __('base-tenant::invitations.no_account'));
 
             return;
         }
 
-        $alreadyMember = User::query()
-            ->where('email', $this->email)
+        $addresses = $this->parsedEmails();
+
+        if (count($addresses) > self::MAX_EMAILS_PER_BATCH) {
+            $this->addError('emails', __('base-tenant::invitations.too_many_emails', ['max' => self::MAX_EMAILS_PER_BATCH]));
+
+            return;
+        }
+
+        $members = User::query()
+            ->whereIn('email', $addresses)
             ->inAccount($account)
-            ->exists();
+            ->pluck('email')
+            ->map(fn (string $email): string => mb_strtolower($email))
+            ->all();
 
-        if ($alreadyMember) {
-            $this->addError('email', __('base-tenant::invitations.user_already_member'));
+        $sent = [];
+        $invalid = [];
+        $alreadyMembers = [];
+        $notAllowed = [];
+        $notAllowedReason = null;
 
+        foreach ($addresses as $address) {
+            if (! filter_var($address, FILTER_VALIDATE_EMAIL)) {
+                $invalid[] = $address;
+
+                continue;
+            }
+
+            if (in_array($address, $members, true)) {
+                $alreadyMembers[] = $address;
+
+                continue;
+            }
+
+            try {
+                InvitationService::send($address, $account->getKey(), $this->selectedRole, auth()->user());
+            } catch (DomainNotAllowedException $exception) {
+                // The account restricts which domains may be invited. Saying
+                // which ones is the difference between a refusal and a dead end.
+                $notAllowed[] = $address;
+                $notAllowedReason = $exception->getMessage();
+
+                continue;
+            }
+
+            $sent[] = $address;
+        }
+
+        $leftOut = [...$alreadyMembers, ...$notAllowed, ...$invalid];
+
+        if ($leftOut !== []) {
+            $this->addError('emails', $this->leftOutMessage($alreadyMembers, $notAllowed, $notAllowedReason, $invalid));
+        }
+
+        if ($sent === []) {
             return;
         }
 
-        try {
-            InvitationService::send($this->email, $account->getKey(), $this->selectedRole, auth()->user());
-        } catch (DomainNotAllowedException $exception) {
-            // The account restricts which domains may be invited. Saying which
-            // ones is the difference between a refusal and a dead end.
-            $this->addError('email', $exception->getMessage());
+        // Only what still needs attention stays in the box, so it can be
+        // fixed and sent again. The role is kept with it.
+        $this->emails = implode("\n", $leftOut);
 
-            return;
+        if ($leftOut === []) {
+            $this->reset('selectedRole');
         }
-
-        $this->reset(['email', 'selectedRole']);
 
         Flux::toast(
             variant: 'success',
-            heading: __('base-tenant::invitations.sent_title'),
-            text: __('base-tenant::invitations.sent_text'),
+            heading: trans_choice('base-tenant::invitations.bulk_sent_title', count($sent), ['count' => count($sent)]),
+            text: __('base-tenant::invitations.bulk_summary', [
+                'sent' => count($sent),
+                'skipped' => count($alreadyMembers) + count($notAllowed),
+                'invalid' => count($invalid),
+            ]),
         );
+    }
+
+    /**
+     * The addresses typed or pasted in the box, lower-cased and without
+     * repeats, in the order they were given.
+     *
+     * @return list<string>
+     */
+    protected function parsedEmails(): array
+    {
+        $parts = preg_split('/[\s,;]+/', $this->emails, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+        return array_values(array_unique(array_map(mb_strtolower(...), $parts)));
+    }
+
+    /**
+     * One line per reason an address was not invited, naming the addresses.
+     *
+     * @param  list<string>  $alreadyMembers
+     * @param  list<string>  $notAllowed
+     * @param  list<string>  $invalid
+     */
+    protected function leftOutMessage(array $alreadyMembers, array $notAllowed, ?string $notAllowedReason, array $invalid): string
+    {
+        $lines = [];
+
+        if ($alreadyMembers !== []) {
+            $lines[] = __('base-tenant::invitations.left_out_members', ['emails' => implode(', ', $alreadyMembers)]);
+        }
+
+        if ($notAllowed !== []) {
+            $lines[] = __('base-tenant::invitations.left_out_not_allowed', ['emails' => implode(', ', $notAllowed)]).' '.$notAllowedReason;
+        }
+
+        if ($invalid !== []) {
+            $lines[] = __('base-tenant::invitations.left_out_invalid', ['emails' => implode(', ', $invalid)]);
+        }
+
+        return implode(' ', $lines);
     }
 
     public function resendInvite(string $inviteId): void

@@ -1,37 +1,29 @@
 <div class="space-y-5">
     @if($heading ?? true)
-        <div class="flex flex-wrap items-start justify-between gap-4">
-            <div class="space-y-1">
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <h1 class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">
-                        {{ __('base-tenant::files.title') }}
-                    </h1>
+        <x-base-tenant::page.header
+            :title="__('base-tenant::files.title')"
+            :count="$summary['total']"
+            :description="__('base-tenant::files.description')"
+        >
+            {{-- The space used next to the count: two one-gigabyte files and a
+                 thousand one-kilobyte files are the same list and a very
+                 different bill. --}}
+            <x-slot:badges>
+                <flux:badge size="sm" color="zinc">
+                    {{ \Illuminate\Support\Number::fileSize($summary['bytes'], precision: 1) }}
+                </flux:badge>
+            </x-slot:badges>
 
-                    <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium tabular-nums text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-                        {{ $summary['total'] }}
-                    </span>
-
-                    {{-- El total ocupado junto al recuento: dos ficheros de un
-                         giga y mil de un kilo son la misma lista y una factura
-                         muy distinta. --}}
-                    <flux:badge size="sm" color="zinc">
-                        {{ \Illuminate\Support\Number::fileSize($summary['bytes'], precision: 1) }}
-                    </flux:badge>
+            <x-slot:actions>
+                <div class="w-full sm:w-72">
+                    <livewire:base-tenant.files.usage-badge />
                 </div>
-
-                <p class="text-sm text-zinc-500 dark:text-zinc-400">
-                    {{ __('base-tenant::files.description') }}
-                </p>
-            </div>
-
-            <div class="w-full sm:w-72">
-                <livewire:base-tenant.files.usage-badge />
-            </div>
-        </div>
+            </x-slot:actions>
+        </x-base-tenant::page.header>
     @endif
 
-    <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-        <div class="flex flex-wrap items-center gap-2 border-b border-zinc-200 bg-zinc-50/60 px-3 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/40">
+    <x-base-tenant::panel :padded="false">
+        <x-slot:toolbar>
             <div class="min-w-56 flex-1">
                 <flux:input
                     wire:model.live.debounce.300ms="search"
@@ -40,11 +32,11 @@
                     size="sm"
                     type="search"
                     :placeholder="__('base-tenant::files.search_placeholder')"
-                    :label:sr-only="__('base-tenant::common.search')"
+                    :label="__('base-tenant::common.search')" label:sr-only
                 />
             </div>
 
-            <div class="h-5 w-px bg-zinc-200 dark:bg-zinc-700"></div>
+            <x-base-tenant::panel.divider />
 
             <flux:dropdown>
                 <flux:button size="sm" icon="funnel" icon:trailing="chevron-down">
@@ -85,7 +77,7 @@
                 </flux:menu>
             </flux:dropdown>
 
-            <div class="h-5 w-px bg-zinc-200 dark:bg-zinc-700"></div>
+            <x-base-tenant::panel.divider />
 
             <flux:button.group>
                 <flux:button
@@ -104,12 +96,12 @@
                 />
             </flux:button.group>
 
-            <flux:select wire:model.live="perPage" size="sm" class="w-20" :label:sr-only="__('base-tenant::common.per_page')">
+            <flux:select wire:model.live="perPage" size="sm" class="w-20" :label="__('base-tenant::common.per_page')" label:sr-only>
                 @foreach($perPageOptions as $option)
                     <flux:select.option value="{{ $option }}">{{ $option }}</flux:select.option>
                 @endforeach
             </flux:select>
-        </div>
+        </x-slot:toolbar>
 
         @if($hasActiveFilters)
             <div class="flex flex-wrap items-center gap-2 border-b border-zinc-200 px-3 py-2 dark:border-zinc-800">
@@ -300,19 +292,21 @@
                 </table>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 bg-zinc-50/60 px-4 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/40">
-                <p class="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
-                    {{ __('base-tenant::common.showing', [
-                        'from' => $files->firstItem(),
-                        'to' => $files->lastItem(),
-                        'total' => $files->total(),
-                    ]) }}
-                </p>
+            <x-slot:footer>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <p class="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+                        {{ __('base-tenant::common.showing', [
+                            'from' => $files->firstItem(),
+                            'to' => $files->lastItem(),
+                            'total' => $files->total(),
+                        ]) }}
+                    </p>
 
-                <div>{{ $files->links() }}</div>
-            </div>
+                    <div>{{ $files->links() }}</div>
+                </div>
+            </x-slot:footer>
         @endif
-    </div>
+    </x-base-tenant::panel>
 
     {{-- Nombrando el fichero: «¿Eliminar este fichero?» no dice cuál de los
          veinticinco de la tabla se va a ir. --}}

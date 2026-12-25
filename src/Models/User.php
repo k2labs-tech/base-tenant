@@ -7,6 +7,7 @@ namespace Base\Tenant\Models;
 use Base\Tenant\Database\Factories\UserFactory;
 use Base\Tenant\Exceptions\NoAccountException;
 use Base\Tenant\Facades\Tenant;
+use Base\Tenant\Support\NumberSeparators;
 use Base\Tenant\Support\UserTime;
 use Base\Tenant\Traits\HasRolesAndPermissions;
 use Base\Tenant\Traits\HasSettings;
@@ -20,6 +21,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
@@ -66,9 +68,9 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
 
-            // Sin el cast llega como 1 y como '0', y `'0'` es una cadena no
-            // vacía: cualquier comprobación escrita sin `(bool)` daría por
-            // administrador de plataforma a quien no lo es.
+            // Without the cast it arrives as 1 and as '0', and `'0'` is a non-empty
+            // string: any check written without `(bool)` would treat someone who
+            // is not a platform administrator as one.
             'is_admin' => 'boolean',
             'must_change_password' => 'boolean',
             'accessed_at' => 'datetime',
@@ -128,6 +130,37 @@ class User extends Authenticatable
     }
 
     /**
+     * The user's memberships as a plain query on the pivot, limited to
+     * accounts that still exist.
+     *
+     * Membership checks run while the account in context is being resolved,
+     * and that happens lazily: often inside an eager load, where Laravel
+     * builds every relation with its constraints switched off. Through
+     * accounts() the query would lose its `user_id` filter there and match
+     * any account with a member. Built by hand, it keeps it.
+     */
+    public function accountMemberships(): QueryBuilder
+    {
+        $relation = $this->accounts();
+        $accounts = $relation->getRelated();
+
+        return $relation->newPivotStatement()
+            ->where($relation->getQualifiedForeignPivotKeyName(), $this->getKey())
+            ->whereIn(
+                $relation->getQualifiedRelatedPivotKeyName(),
+                $accounts->newQuery()->select($accounts->getQualifiedKeyName())->toBase(),
+            );
+    }
+
+    /** The first account the user is a member of, safe to call while resolving tenancy. */
+    public function firstAccountId(): ?string
+    {
+        $value = $this->accountMemberships()->value($this->accounts()->getQualifiedRelatedPivotKeyName());
+
+        return $value === null ? null : (string) $value;
+    }
+
+    /**
      * Create primary account and set role for user.
      */
     public function createPrimaryAccountAndSetRole(
@@ -178,19 +211,21 @@ class User extends Authenticatable
      */
     public function getInitialsAttribute(): string
     {
-        $words = explode(' ', $this->name);
+        $name = trim((string) $this->name);
+        $words = preg_split('/\s+/u', $name, -1, PREG_SPLIT_NO_EMPTY) ?: [];
 
         if (count($words) >= 2) {
-            return strtoupper(substr($words[0], 0, 1).substr(end($words), 0, 1));
+            return mb_strtoupper(mb_substr($words[0], 0, 1).mb_substr(end($words), 0, 1));
         }
 
-        preg_match_all('#([A-Z]+)#', $this->name, $capitals);
+        preg_match_all('/\p{Lu}+/u', $name, $capitals);
+        $capitals = $capitals[0] ?? [];
 
-        if (count($capitals[1]) >= 2) {
-            return substr(implode('', $capitals[1]), 0, 2);
+        if (count($capitals) >= 2) {
+            return mb_substr(implode('', $capitals), 0, 2);
         }
 
-        return strtoupper(substr($this->name, 0, 2));
+        return mb_strtoupper(mb_substr($name, 0, 2));
     }
 
     /**
@@ -247,14 +282,26 @@ class User extends Authenticatable
     }
 
     /**
-     * Apply currency format.
+     * Write an amount with the user's separators.
+     *
+     * Separators the user never picked (null) follow their language, so an
+     * English speaker reads 1,234.56 and a Spanish speaker 1.234,56.
      */
     public function applyCurrencyFormat(float $amount, int $decimals = 2): string
     {
-        $decimalSeparator = $this->decimals_separator ?: ',';
-        $thousandsSeparator = $this->thousands_separator ?: ($decimalSeparator === ',' ? '.' : ',');
+        [$decimalSeparator, $thousandsSeparator] = $this->numberSeparators();
 
         return number_format($amount, $decimals, $decimalSeparator, $thousandsSeparator);
+    }
+
+    /**
+     * The decimal and thousands separators this user reads numbers with.
+     *
+     * @return array{0: string, 1: string} [decimal, thousands]
+     */
+    public function numberSeparators(): array
+    {
+        return NumberSeparators::resolve($this->decimals_separator, $this->thousands_separator, $this->locale);
     }
 
     /**
@@ -328,17 +375,14 @@ class User extends Authenticatable
     }
 
     /**
-     * The recovery codes, whichever way they were stored.
+     * The recovery codes, encrypted at rest.
      *
-     * The package writes them as plain JSON. Laravel Fortify writes
-     * `encrypt(json_encode($codes))` into the same column, so an application
-     * that moves from Fortify brings rows the old `array` cast read as null,
-     * and every one of those users lost their way back in. Both are read now.
-     *
-     * Writing keeps the format the row already had: a Fortify row stays
-     * encrypted when a code is spent or the set regenerated, and a package row
-     * stays plain JSON, as in 3.0. Nothing is rewritten on read — a getter that
-     * saves would turn every page that shows the codes into a write.
+     * They are written as `encrypt(json_encode($codes))`, the same format
+     * Laravel Fortify uses, so a copy of the database alone does not hand out
+     * a way past two-factor authentication. Rows the package wrote as plain
+     * JSON before 3.x are still read; the migration
+     * `encrypt_two_factor_recovery_codes` rewrites them, and any left over is
+     * encrypted the next time a code is spent or the set regenerated.
      */
     protected function twoFactorRecoveryCodes(): Attribute
     {
@@ -349,11 +393,7 @@ class User extends Authenticatable
                     return null;
                 }
 
-                $json = json_encode($codes);
-
-                return static::recoveryCodesAreEncrypted($this->attributes['two_factor_recovery_codes'] ?? null)
-                    ? encrypt($json)
-                    : $json;
+                return encrypt(json_encode($codes));
             },
         );
     }

@@ -21,6 +21,9 @@ return [
     'mark_one_as_read' => 'Marcar como leída',
     'select_one' => 'Seleccionar esta notificación',
 
+    'bell_empty' => 'Aún no hay notificaciones',
+    'view_all' => 'Ver todas las notificaciones',
+
     'empty_title' => 'No hay notificaciones',
     'empty_description' => 'Todavía no ha hecho falta avisarte de nada. Cuando haga falta, aparecerá aquí.',
 

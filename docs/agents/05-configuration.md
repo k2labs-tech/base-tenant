@@ -1,6 +1,6 @@
 # Configuration
 
-**Module:** core · **Package version:** v2 · **Last reviewed:** 2026-08-18
+**Module:** core · **Package version:** v2 · **Last reviewed:** 2026-12-17
 
 ## When to use this
 
@@ -43,14 +43,15 @@ those services, not an API for application code.
 | `roles` | `system`, `customer` and your own `custom` roles | see Default roles |
 | `models` | Swap in subclasses of `user`, `account`, `role`, `permission`, `user_invite` | the package models |
 | `layouts.app` / `.guest` | Blade layouts the package's Livewire pages render into | `base-tenant::layouts.app` / `.guest` |
-| `menu` | `enabled`, `cache.enabled`, `cache.ttl`, `default_menus` | `true`, `true`, `3600`, `['main','settings']` |
+| `menu` | `enabled`, `cache.enabled`, `cache.ttl`, `default_menus`, `section_icons` | `true`, `true`, `3600`, `['main','settings']`, `['main'=>'squares-2x2','settings'=>'cog-6-tooth']` |
 | `routes` | `enabled`, `prefix`, `middleware`, `auth_middleware` | `true`, `''`, `['web']`, `['web','auth','verified','base-tenant.subscription']` |
 | `routes.{auth,app,subscriptions,webhooks}.enabled` | Per-group switches; null follows `routes.enabled` | `null` |
 | `routes.auth.laravel_names` | Also register `login`, `register`, `password.confirm`, `verification.notice`… as OPTIONS-only aliases of the package screens | `false` |
 | `ui.brand_name` / `.brand_logo` | Chrome | `APP_NAME` (`Laravel`), `null` |
 | `force_password_change` | `enabled`, `send_welcome_email` for users an admin creates | `false`, `true` |
 | `invitations` | `enabled`, `expires_in_days` | `true`, `7` |
-| `settings.enabled` / `.schemas` | Typed settings classes shown in the editor; more may be added with `Settings::register()` | `true`, `[]` |
+| `features.enabled` | The feature overrides screen (`/features`). `false` drops its route and menu entry; plan entitlements and stored overrides keep applying | `true` (`BASE_TENANT_FEATURES_ENABLED`) |
+| `settings.enabled` / `.schemas` | The settings editor (`/settings`) and the typed settings classes it shows; more may be added with `Settings::register()`. `false` drops the editor's route, menu entry and user-menu link; `Settings::get()` keeps working | `true` (`BASE_TENANT_SETTINGS_ENABLED`), `[]` |
 
 Everything below `settings` is a module section — same shape, own switch.
 

@@ -3,6 +3,7 @@
 namespace Base\Tenant\Livewire\Notifications;
 
 use Base\Tenant\Services\NotificationService;
+use Base\Tenant\Support\JsonText;
 use Base\Tenant\Support\Search;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -43,10 +44,10 @@ class Index extends Component
     }
 
     /**
-     * Los tres filtros vuelven a su valor inicial de una vez.
+     * All three filters go back to their initial value at once.
      *
-     * La página también: seguir en la cuarta después de soltar los filtros deja
-     * una lista vacía encima de datos que sí existen.
+     * The page too: staying on the fourth one after clearing the filters leaves
+     * an empty list on top of data that does exist.
      */
     public function resetFilters(): void
     {
@@ -54,7 +55,7 @@ class Index extends Component
         $this->resetPage();
     }
 
-    public function markAsRead($notificationId)
+    public function markAsRead(string $notificationId)
     {
         NotificationService::markAsRead(auth()->user(), $notificationId);
         $this->dispatch('notificationRead');
@@ -86,7 +87,9 @@ class Index extends Component
     {
         $this->showDeleteModal = false;
 
-        auth()->user()->notifications()
+        // The selection comes from the browser: only what the user can see
+        // here is deleted, whatever ids it holds.
+        NotificationService::visibleTo(auth()->user())
             ->whereIn('id', $this->selectedNotifications)
             ->delete();
 
@@ -95,11 +98,11 @@ class Index extends Component
 
     public function render()
     {
-        $query = auth()->user()->notifications();
+        $query = NotificationService::visibleTo(auth()->user());
 
         // Apply priority filter
         if ($this->filterPriority !== 'all') {
-            $query->where('data->priority', $this->filterPriority);
+            $query->where(JsonText::key('data', 'priority'), $this->filterPriority);
         }
 
         // Apply read status filter
@@ -112,8 +115,8 @@ class Index extends Component
         // Apply search
         if (! empty($this->search)) {
             $query->where(function ($q) {
-                $q->where('data->title', Search::operator(), "%{$this->search}%")
-                    ->orWhere('data->message', Search::operator(), "%{$this->search}%");
+                $q->where(JsonText::key('data', 'title'), Search::operator(), "%{$this->search}%")
+                    ->orWhere(JsonText::key('data', 'message'), Search::operator(), "%{$this->search}%");
             });
         }
 
@@ -121,9 +124,9 @@ class Index extends Component
 
         return view('base-tenant::livewire.notifications.index', [
             'notifications' => $notifications,
-            // El recuento de la cabecera cuenta la bandeja entera, no la página
-            // ni lo que dejen ver los filtros.
-            'unreadCount' => auth()->user()->unreadNotifications()->count(),
+            // The header count covers the whole inbox, not the page
+            // nor what the filters let through.
+            'unreadCount' => NotificationService::getUnreadCount(auth()->user()),
             'hasActiveFilters' => $this->search !== ''
                 || $this->filterPriority !== 'all'
                 || $this->filterReadStatus !== 'all',

@@ -1,53 +1,41 @@
 <div class="space-y-5">
     @if($heading ?? true)
-        <div class="flex flex-wrap items-start justify-between gap-4">
-            <div class="space-y-1">
-                <div class="flex items-center gap-2.5">
-                    <h1 class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">
-                        {{ __('base-tenant::invitations.title') }}
-                    </h1>
-
-                    {{-- El recuento cuenta las invitaciones de la cuenta en
-                         cualquier estado, que es justo lo que lista la tabla. --}}
-                    <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium tabular-nums text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-                        {{ $summary['total'] }}
-                    </span>
-                </div>
-
-                <p class="text-sm text-zinc-500 dark:text-zinc-400">
-                    {{ __('base-tenant::invitations.management_description') }}
-                </p>
-            </div>
-        </div>
+        {{-- The count covers the account's invitations in any state, which is
+             exactly what the table lists. --}}
+        <x-base-tenant::page.header
+            :title="__('base-tenant::invitations.title')"
+            :count="$summary['total']"
+            :description="__('base-tenant::invitations.management_description')"
+        />
     @endif
 
     {{-- Una invitación caducada no la ve nadie: ni llegó a usarse ni avisa de
          nada. Decirlo arriba es lo que convierte la lista en algo accionable. --}}
     @if($summary['expired'] > 0)
-        <div class="flex items-center gap-2 rounded-lg border border-warning-200 bg-warning-50 px-3 py-2 text-sm text-warning-800 dark:border-warning-900 dark:bg-warning-950/40 dark:text-warning-200">
-            <flux:icon.exclamation-triangle variant="micro" />
+        <x-base-tenant::notice variant="warning">
             {{ trans_choice('base-tenant::invitations.expired_summary', $summary['expired'], ['count' => $summary['expired']]) }}
-        </div>
+        </x-base-tenant::notice>
     @endif
 
     {{-- El formulario se queda encima de la tabla, no en un modal: invitar es
          lo que se viene a hacer aquí, y esconderlo tras un botón añade un paso
          a la acción principal de la pantalla. --}}
-    <div class="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
-        <h2 class="text-sm font-semibold text-zinc-900 dark:text-white">{{ __('base-tenant::invitations.send_invite') }}</h2>
-
-        <form wire:submit="sendInvite" class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-start">
+    <x-base-tenant::panel :heading="__('base-tenant::invitations.send_invite')">
+        <form wire:submit="sendInvite" class="flex flex-col gap-3 sm:flex-row sm:items-start">
             <div class="flex-1">
-                <flux:input
-                    wire:model="email"
-                    type="email"
-                    :placeholder="__('base-tenant::invitations.email_placeholder')"
-                    :label:sr-only="__('base-tenant::invitations.col_email')"
+                <flux:textarea
+                    wire:model="emails"
+                    rows="auto"
+                    resize="vertical"
+                    :placeholder="__('base-tenant::invitations.emails_placeholder')"
+                    :label="__('base-tenant::invitations.emails_label')"
+                    label:sr-only
+                    :description:trailing="__('base-tenant::invitations.emails_hint')"
                 />
             </div>
 
             <div class="sm:w-56">
-                <flux:select wire:model="selectedRole" :label:sr-only="__('base-tenant::invitations.col_role')">
+                <flux:select wire:model="selectedRole" :label="__('base-tenant::invitations.col_role')" label:sr-only>
                     <flux:select.option value="">{{ __('base-tenant::invitations.select_role') }}</flux:select.option>
 
                     @foreach($roles as $role)
@@ -60,13 +48,13 @@
                 {{ __('base-tenant::invitations.send_invite') }}
             </flux:button>
         </form>
-    </div>
+    </x-base-tenant::panel>
 
-    <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+    <x-base-tenant::panel :padded="false">
         {{-- Barra de herramientas: buscar | filtrar | ver. Siempre en ese
              orden y siempre separadas, para que no se confunda lo que acota
              la lista con lo que cambia cómo se mira. --}}
-        <div class="flex flex-wrap items-center gap-2 border-b border-zinc-200 bg-zinc-50/60 px-3 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/40">
+        <x-slot:toolbar>
             <div class="min-w-56 flex-1">
                 <flux:input
                     wire:model.live.debounce.300ms="search"
@@ -75,11 +63,11 @@
                     size="sm"
                     type="search"
                     :placeholder="__('base-tenant::invitations.search_placeholder')"
-                    :label:sr-only="__('base-tenant::common.search')"
+                    :label="__('base-tenant::common.search')" label:sr-only
                 />
             </div>
 
-            <div class="h-5 w-px bg-zinc-200 dark:bg-zinc-700"></div>
+            <x-base-tenant::panel.divider />
 
             <flux:dropdown>
                 <flux:button size="sm" icon="funnel" icon:trailing="chevron-down">
@@ -104,7 +92,7 @@
                 </flux:menu>
             </flux:dropdown>
 
-            <div class="h-5 w-px bg-zinc-200 dark:bg-zinc-700"></div>
+            <x-base-tenant::panel.divider />
 
             {{-- Densidad: quien revisa la lista a diario la quiere compacta. --}}
             <flux:button.group>
@@ -124,12 +112,12 @@
                 />
             </flux:button.group>
 
-            <flux:select wire:model.live="perPage" size="sm" class="w-20" :label:sr-only="__('base-tenant::common.per_page')">
+            <flux:select wire:model.live="perPage" size="sm" class="w-20" :label="__('base-tenant::common.per_page')" label:sr-only>
                 @foreach($perPageOptions as $option)
                     <flux:select.option value="{{ $option }}">{{ $option }}</flux:select.option>
                 @endforeach
             </flux:select>
-        </div>
+        </x-slot:toolbar>
 
         @if($hasActiveFilters)
             @php
@@ -399,17 +387,19 @@
                 </table>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 bg-zinc-50/60 px-4 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/40">
-                <p class="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
-                    {{ __('base-tenant::common.showing', [
-                        'from' => $invites->firstItem(),
-                        'to' => $invites->lastItem(),
-                        'total' => $invites->total(),
-                    ]) }}
-                </p>
+            <x-slot:footer>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <p class="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+                        {{ __('base-tenant::common.showing', [
+                            'from' => $invites->firstItem(),
+                            'to' => $invites->lastItem(),
+                            'total' => $invites->total(),
+                        ]) }}
+                    </p>
 
-                <div>{{ $invites->links() }}</div>
-            </div>
+                    <div>{{ $invites->links() }}</div>
+                </div>
+            </x-slot:footer>
         @endif
-    </div>
+    </x-base-tenant::panel>
 </div>

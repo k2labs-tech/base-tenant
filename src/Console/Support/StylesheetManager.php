@@ -5,75 +5,75 @@ declare(strict_types=1);
 namespace Base\Tenant\Console\Support;
 
 /**
- * Conecta el `app.css` de la aplicación con el paquete: importa el tema y
- * declara las rutas que Tailwind tiene que escanear para no descartar las
- * clases que solo aparecen en las vistas del paquete.
+ * Wires the application's `app.css` to the package: imports the theme and
+ * declares the paths Tailwind has to scan so it does not drop the classes
+ * that only appear in the package's views.
  *
- * Las dos direcciones del cableado viven aquí: `apply()` la monta al instalar y
- * `detach()` la desmonta al separar el paquete. Juntas porque el import y las
- * rutas tienen que moverse a la vez; repartidas entre dos comandos, una de las
- * mitades se queda atrás.
+ * Both directions of the wiring live here: `apply()` sets it up on install and
+ * `detach()` takes it down when the package is ejected. Kept together because
+ * the import and the paths have to move at the same time; split across two
+ * commands, one of the halves gets left behind.
  *
- * Idempotente en ambos sentidos: los comandos pueden volver a pasar sobre un
- * fichero ya tocado.
+ * Idempotent both ways: the commands may run again over a file they already
+ * touched.
  */
 class StylesheetManager
 {
     protected const IMPORT = "@import '../../vendor/k2labs/base-tenant/resources/css/base-tenant.css';";
 
     /**
-     * Hasta la 3.0 el paquete se llamaba `base/tenant` y vivía en
-     * `vendor/base/tenant/`. Una aplicación instalada entonces conserva estas
-     * rutas, que tras el cambio de nombre apuntan a un directorio que ya no
-     * existe: se reconocen para migrarlas y para poder separar el paquete.
+     * Until 3.0 the package was called `base/tenant` and lived in
+     * `vendor/base/tenant/`. An application installed back then keeps these
+     * paths, which after the rename point to a directory that no longer
+     * exists: they are recognised so they can be migrated and the package ejected.
      */
     protected const LEGACY_IMPORT = "@import '../../vendor/base/tenant/resources/css/base-tenant.css';";
 
     protected const LEGACY_SOURCE_PATTERN = '~^[^\S\r\n]*@source\s+(["\'])(?:[^"\']*/)?vendor/base/tenant/resources/views[^"\']*\1;[^\S\r\n]*\R?~m';
 
     /**
-     * Flux no inyecta su hoja de estilos con una directiva: la aplicación tiene
-     * que importarla, como dice su propio README. Sin ella no existe el
-     * `grid-template-areas` que coloca barra lateral, cabecera y contenido, así
-     * que los tres se apilan en vertical y ningún componente lleva estilo.
+     * Flux does not inject its stylesheet with a directive: the application has
+     * to import it, as its own README says. Without it there is no
+     * `grid-template-areas` placing the sidebar, header and content, so
+     * the three stack vertically and no component gets any styling.
      */
     protected const FLUX_IMPORT = "@import '../../vendor/livewire/flux/dist/flux.css';";
 
     /**
-     * Tailwind v4 resuelve `dark:` con `prefers-color-scheme` si nadie dice lo
-     * contrario, así que las utilidades seguirían al sistema operativo mientras
-     * el conmutador de Flux pone la clase `.dark` en el `<html>`. El resultado
-     * es el peor posible: los componentes de Flux cambian, porque su hoja usa
-     * `.dark` por dentro, y el markup propio no.
+     * Tailwind v4 resolves `dark:` with `prefers-color-scheme` unless told
+     * otherwise, so the utilities would follow the operating system while
+     * Flux's switcher puts the `.dark` class on `<html>`. The result is the
+     * worst possible one: Flux's components switch, because its stylesheet uses
+     * `.dark` internally, and our own markup does not.
      */
     protected const DARK_VARIANT = '@custom-variant dark (&:where(.dark, .dark *));';
 
-    /** Junto al `app.css` de la aplicación, una vez el paquete ya no está. */
+    /** Next to the application's `app.css`, once the package is gone. */
     protected const LOCAL_IMPORT = "@import './base-tenant.css';";
 
-    /** Enlazado en desarrollo y en vendor en producción: se declaran los dos. */
+    /** Symlinked in development and in vendor in production: both are declared. */
     protected const SOURCES = [
         "@source '../../base-tenant/resources/views/**/*.blade.php';",
         "@source '../../vendor/k2labs/base-tenant/resources/views/**/*.blade.php';",
     ];
 
     /**
-     * Cubre también las rutas escritas a mano, que no tienen por qué coincidir
-     * carácter a carácter con las de `SOURCES`: comillas dobles y sangría
-     * incluidas.
+     * Also covers hand-written paths, which need not match the ones in
+     * `SOURCES` character for character: double quotes and indentation
+     * included.
      *
-     * `base[\/-]tenant` no es un adorno: enlazado el directorio se llama
-     * `base-tenant`, dentro de `vendor/` es `k2labs/base-tenant` y antes de la
-     * 3.0 era `base/tenant`. Buscar solo una forma deja otra puesta, apuntando
-     * a un directorio que ya no existe. El segmento va anclado a un `/` o a la propia comilla
-     * para no llevarse por delante un `packages/mybase/tenant/`, que es de otro.
+     * `base[\/-]tenant` is not decoration: when symlinked the directory is called
+     * `base-tenant`, inside `vendor/` it is `k2labs/base-tenant` and before
+     * 3.0 it was `base/tenant`. Looking for only one form leaves another in place, pointing
+     * at a directory that no longer exists. The segment is anchored to a `/` or to the quote itself
+     * so it does not sweep away a `packages/mybase/tenant/`, which belongs to someone else.
      */
     protected const SOURCE_PATTERN = '~^[^\S\r\n]*@source\s+(["\'])(?:[^"\']*/)?base[/-]tenant/resources/views[^"\']*\1;[^\S\r\n]*\R?~m';
 
-    /** `source(none)` y `theme(...)` son variantes documentadas de Tailwind v4. */
+    /** `source(none)` and `theme(...)` are documented Tailwind v4 variants. */
     protected const TAILWIND_PATTERN = '~^[^\S\r\n]*@import\s+["\']tailwindcss["\'][^;]*;~m';
 
-    /** Cualquier `@import`, para saber dónde acaba el bloque de la cabecera. */
+    /** Any `@import`, to find where the header block ends. */
     protected const ANY_IMPORT_PATTERN = '~^[^\S\r\n]*@import\b[^;]*;~m';
 
     public function apply(string $contents): string
@@ -81,10 +81,10 @@ class StylesheetManager
         $contents = $this->migrateLegacyPaths($contents);
         $contents = $this->addImport($contents);
 
-        // Después del tema a propósito: ambos se insertan justo detrás de
-        // Tailwind, así que el último en entrar queda delante. El orden que
-        // resulta es tailwind → flux → tema, que es el que Flux documenta y el
-        // que deja al tema del paquete con la última palabra.
+        // After the theme on purpose: both are inserted right after
+        // Tailwind, so the last one in ends up first. The resulting order
+        // is tailwind → flux → theme, which is what Flux documents and what
+        // gives the package's theme the last word.
         $contents = $this->addFluxImport($contents);
         $contents = $this->addDarkVariant($contents);
 
@@ -92,14 +92,14 @@ class StylesheetManager
     }
 
     /**
-     * Desconecta el `app.css` del paquete: el import pasa a apuntar a la copia
-     * que el comando de separación deja junto a él y las rutas de escaneo se
-     * retiran, porque las vistas copiadas caen dentro del `@source` propio de
-     * la aplicación.
+     * Disconnects `app.css` from the package: the import is pointed at the copy
+     * the eject command leaves next to it, and the scan paths are
+     * removed, because the copied views fall inside the application's own
+     * `@source`.
      *
-     * El tema no se elimina: las vistas copiadas siguen usando las escalas de
-     * estado, y quitarlo las dejaría sin color en lugar de romper la
-     * compilación, que es el fallo más difícil de ver.
+     * The theme is not removed: the copied views still use the status
+     * scales, and removing it would leave them colourless instead of breaking
+     * the build, which is the harder failure to spot.
      */
     public function detach(string $contents): string
     {
@@ -113,8 +113,8 @@ class StylesheetManager
     }
 
     /**
-     * Si no hay ni import ni rutas del paquete, el fichero no lo tocó el
-     * instalador y se devuelve intacto.
+     * If there is neither an import nor package paths, the installer never
+     * touched the file and it is returned untouched.
      */
     protected function isWired(string $contents): bool
     {
@@ -124,9 +124,9 @@ class StylesheetManager
     }
 
     /**
-     * Lleva un `app.css` escrito por una versión anterior a la 3.0 a las rutas
-     * de `vendor/k2labs/base-tenant/`. El import se reescribe en su sitio y las
-     * rutas de escaneo antiguas se retiran; `addSources()` pone las nuevas.
+     * Moves an `app.css` written by a version before 3.0 to the paths
+     * under `vendor/k2labs/base-tenant/`. The import is rewritten in place and
+     * the old scan paths are removed; `addSources()` adds the new ones.
      */
     protected function migrateLegacyPaths(string $contents): string
     {
@@ -147,15 +147,15 @@ class StylesheetManager
             return $contents;
         }
 
-        // Instalaciones anteriores a la publicación del fichero de tema: solo
-        // recibieron las rutas de escaneo. Sin el import se quedarían sin las
-        // escalas de estado que usan las vistas copiadas.
+        // Installs from before the theme file was published only got
+        // the scan paths. Without the import they would be missing the
+        // status scales the copied views use.
         return $this->insertAfterTailwind($contents, self::LOCAL_IMPORT);
     }
 
     /**
-     * Va justo detrás del import de Tailwind: antes, las utilidades del tema no
-     * llegarían a generarse.
+     * Goes right after the Tailwind import: before it, the theme's utilities
+     * would never be generated.
      */
     protected function addImport(string $contents): string
     {
@@ -163,9 +163,9 @@ class StylesheetManager
             return $contents;
         }
 
-        // Volver a instalar sobre una aplicación ya separada: el import apunta
-        // a la copia local y hay que devolverlo a vendor/, que es de donde sale
-        // el tema mientras el paquete siga puesto.
+        // Reinstalling over an already ejected application: the import points
+        // at the local copy and has to go back to vendor/, which is where the
+        // theme comes from while the package is still installed.
         if (str_contains($contents, self::LOCAL_IMPORT)) {
             return str_replace(self::LOCAL_IMPORT, self::IMPORT, $contents);
         }
@@ -174,8 +174,8 @@ class StylesheetManager
     }
 
     /**
-     * Va detrás de los imports, que es donde CSS exige que estén, y solo si la
-     * aplicación no la ha declarado ya con cualquier redacción.
+     * Goes after the imports, which is where CSS requires them, and only if the
+     * application has not already declared it in any wording.
      */
     protected function addDarkVariant(string $contents): string
     {
@@ -193,8 +193,8 @@ class StylesheetManager
     }
 
     /**
-     * La aplicación puede tenerlo ya puesto por su cuenta —el starter kit de
-     * Laravel lo trae— así que se comprueba antes de escribir nada.
+     * The application may already have it on its own (Laravel's starter
+     * kit ships it), so it is checked before writing anything.
      */
     protected function addFluxImport(string $contents): string
     {
@@ -211,8 +211,8 @@ class StylesheetManager
             return $this->insertAt($contents, $match[0][1] + strlen($match[0][0]), $import);
         }
 
-        // Sin import de Tailwind, detrás del último `@import`: CSS exige que
-        // todos vayan al principio de la hoja, antes de cualquier regla.
+        // No Tailwind import: after the last `@import`. CSS requires all of
+        // them at the top of the sheet, before any rule.
         if (preg_match_all(self::ANY_IMPORT_PATTERN, $contents, $matches, PREG_OFFSET_CAPTURE)) {
             $ultimo = end($matches[0]);
 
@@ -243,8 +243,8 @@ class StylesheetManager
     }
 
     /**
-     * Un `app.css` con finales CRLF se queda en CRLF: mezclarlos deja el
-     * fichero con saltos de dos tipos y ensucia el diff entero.
+     * An `app.css` with CRLF line endings stays CRLF: mixing them leaves the
+     * file with two kinds of line breaks and dirties the whole diff.
      */
     protected function lineEnding(string $contents): string
     {

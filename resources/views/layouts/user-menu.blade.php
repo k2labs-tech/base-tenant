@@ -1,7 +1,7 @@
 {{--
-    `x-data` sin valor abre un árbol de Alpine: sin él, el `x-on:click` de los
-    modos de apariencia no se procesaría si este parcial se incluyera fuera de
-    la barra lateral (que sí trae su propio `x-data`).
+    `x-data` with no value opens an Alpine tree: without it, the `x-on:click` of the
+    appearance modes would not be processed if this partial were included outside
+    the sidebar (which does bring its own `x-data`).
 --}}
 <flux:dropdown position="top" align="start" class="w-full" x-data>
     <flux:sidebar.profile
@@ -19,18 +19,19 @@
             {{ __('base-tenant::app.dropdown.link.profile') }}
         </flux:menu.item>
 
-        @can('accounts.update')
+        {{-- The editor can be switched off (base-tenant.settings.enabled). --}}
+        @if (Route::has('base-tenant.settings.index') && Gate::allows('accounts.update'))
             <flux:menu.item icon="cog-6-tooth" :href="route('base-tenant.settings.index')" wire:navigate>
                 {{ __('base-tenant::app.dropdown.link.settings') }}
             </flux:menu.item>
-        @endcan
+        @endif
 
         <flux:menu.separator />
 
         {{--
-            `$flux.appearance` es la propiedad reactiva que Flux expone como
-            magia de Alpine; la respalda `localStorage['flux.appearance']` y
-            admite `light`, `dark` y `system`.
+            `$flux.appearance` is the reactive property Flux exposes as
+            Alpine magic; it is backed by `localStorage['flux.appearance']` and
+            accepts `light`, `dark` and `system`.
         --}}
         <flux:menu.submenu icon="swatch" :heading="__('base-tenant::app.appearance.label')">
             <flux:menu.item icon="sun" x-on:click="$flux.appearance = 'light'">

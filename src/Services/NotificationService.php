@@ -2,10 +2,60 @@
 
 namespace Base\Tenant\Services;
 
+use Base\Tenant\Facades\Tenant;
+use Base\Tenant\Support\JsonText;
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Facades\Notification;
 
 class NotificationService
 {
+    /**
+     * Key of the notification data that names the account it is about.
+     *
+     * A notification without it is about the person rather than an account
+     * (their personal data export, say), so it shows in every account.
+     */
+    public const ACCOUNT_KEY = 'account_id';
+
+    /**
+     * The user's notifications that belong in the account in context: the
+     * ones about that account, plus the ones about no account at all.
+     *
+     * A person in several accounts would otherwise see every account's
+     * notifications mixed together, and their links would open in whichever
+     * account happens to be current. With no account in context there is
+     * nothing to tell apart, so every notification is visible.
+     *
+     * @param  mixed  $user  User model instance
+     */
+    public static function visibleTo($user)
+    {
+        return static::scopeToCurrentAccount($user->notifications());
+    }
+
+    /**
+     * Narrow a notifications query to the account in context.
+     *
+     * @template TQuery of Builder
+     *
+     * @param  TQuery  $query
+     * @return TQuery
+     */
+    public static function scopeToCurrentAccount($query)
+    {
+        $accountId = Tenant::currentId();
+
+        if ($accountId === null) {
+            return $query;
+        }
+
+        $column = JsonText::key('data', self::ACCOUNT_KEY);
+
+        return $query->where(fn ($inner) => $inner
+            ->where($column, $accountId)
+            ->orWhereNull($column));
+    }
+
     /**
      * Notify all users with access to a project (excluding the causer)
      * Uses $project->getAllMembers() which includes:
@@ -51,31 +101,38 @@ class NotificationService
      */
     public static function getUnreadCount($user): int
     {
-        return $user->unreadNotifications()->count();
+        return static::visibleTo($user)->whereNull('read_at')->count();
     }
 
     /**
-     * Mark notification as read
+     * Mark one notification as read.
+     *
+     * The id comes from the browser, so it is only looked up among the
+     * notifications the user can see: an id that belongs to someone else, or
+     * to another of the user's accounts, is ignored.
      *
      * @param  mixed  $user  User model instance
      * @param  string  $notificationId  Notification UUID
+     * @return bool Whether a notification was found and marked
      */
-    public static function markAsRead($user, string $notificationId): void
+    public static function markAsRead($user, string $notificationId): bool
     {
-        $notification = $user->notifications()->find($notificationId);
+        $notification = static::visibleTo($user)->whereKey($notificationId)->first();
 
-        if ($notification) {
-            $notification->markAsRead();
-        }
+        $notification?->markAsRead();
+
+        return $notification !== null;
     }
 
     /**
-     * Mark all notifications as read
+     * Mark every notification the user can see in the account in context as
+     * read. The other accounts' notifications stay unread for when the user
+     * switches to them.
      *
      * @param  mixed  $user  User model instance
      */
     public static function markAllAsRead($user): void
     {
-        $user->unreadNotifications->markAsRead();
+        static::visibleTo($user)->whereNull('read_at')->update(['read_at' => now()]);
     }
 }
