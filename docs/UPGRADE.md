@@ -1,5 +1,29 @@
 # Upgrade Guide
 
+## From 3.3.x to 3.4.0
+
+```bash
+composer update k2labs/base-tenant
+php artisan migrate
+php artisan optimize:clear
+```
+
+- **Three migrations on `users`:** the number separators become nullable, the
+  two-factor secret becomes `text`, and recovery codes stored as plain JSON are
+  encrypted with `APP_KEY`. Deploy the code and the migrations together.
+- **Number separators can be null.** Code that reads
+  `$user->decimals_separator` directly should call `$user->numberSeparators()`,
+  which returns `[decimal, thousands]` resolved by language.
+- **Published views:** `livewire/preferences`, `livewire/create-user` and
+  `livewire/edit-user` need an option with an empty value for "Automatic (by
+  language)"; its text is `base-tenant::app.profile.separator_automatic`.
+  A published `livewire/two-factor-authentication` has to be published again:
+  viewing and regenerating the codes now go through a password step.
+- **Published translations in languages other than English and Spanish** need
+  the new keys of `accounts`, `app`, `auth`, `invitations` and `notifications`.
+- **Notifications of your own** show in every account unless their data carries
+  `account_id`. `BaseTenantNotification` adds it.
+
 ## From 3.1.x to 3.2.0
 
 ### Files

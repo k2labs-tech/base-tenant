@@ -3,6 +3,7 @@
 namespace Base\Tenant\Services;
 
 use Base\Tenant\Facades\Tenant;
+use Base\Tenant\Support\JsonText;
 use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Facades\Notification;
 
@@ -48,7 +49,7 @@ class NotificationService
             return $query;
         }
 
-        $column = 'data->'.self::ACCOUNT_KEY;
+        $column = JsonText::key('data', self::ACCOUNT_KEY);
 
         return $query->where(fn ($inner) => $inner
             ->where($column, $accountId)

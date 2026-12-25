@@ -3,6 +3,7 @@
 namespace Base\Tenant\Livewire\Notifications;
 
 use Base\Tenant\Services\NotificationService;
+use Base\Tenant\Support\JsonText;
 use Base\Tenant\Support\Search;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -101,7 +102,7 @@ class Index extends Component
 
         // Apply priority filter
         if ($this->filterPriority !== 'all') {
-            $query->where('data->priority', $this->filterPriority);
+            $query->where(JsonText::key('data', 'priority'), $this->filterPriority);
         }
 
         // Apply read status filter
@@ -114,8 +115,8 @@ class Index extends Component
         // Apply search
         if (! empty($this->search)) {
             $query->where(function ($q) {
-                $q->where('data->title', Search::operator(), "%{$this->search}%")
-                    ->orWhere('data->message', Search::operator(), "%{$this->search}%");
+                $q->where(JsonText::key('data', 'title'), Search::operator(), "%{$this->search}%")
+                    ->orWhere(JsonText::key('data', 'message'), Search::operator(), "%{$this->search}%");
             });
         }
 

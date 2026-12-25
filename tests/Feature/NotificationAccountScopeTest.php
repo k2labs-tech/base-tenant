@@ -8,8 +8,10 @@ use Base\Tenant\Livewire\Notifications\Index as NotificationsIndex;
 use Base\Tenant\Models\User;
 use Base\Tenant\Notifications\BaseTenantNotification;
 use Base\Tenant\Services\NotificationService;
+use Base\Tenant\Support\JsonText;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Facades\DB;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 
@@ -147,6 +149,28 @@ test('the notifications page lists and counts only the current account notificat
         ->assertSee('Your data export is ready')
         ->assertDontSee('Second account news')
         ->assertViewHas('unreadCount', 2);
+});
+
+test('the notifications page searches the title and filters by priority', function () {
+    $this->actingAsTenant($this->member, $this->first);
+
+    Livewire::test(NotificationsIndex::class)
+        ->set('search', 'FIRST account')
+        ->assertSee('First account news')
+        ->assertDontSee('Your data export is ready')
+        ->set('search', '')
+        ->set('filterPriority', 'high')
+        ->assertDontSee('First account news');
+});
+
+test('a key of a text column is cast on PostgreSQL only', function () {
+    $key = JsonText::key('data', 'title');
+
+    if (DB::connection()->getDriverName() === 'pgsql') {
+        expect($key->getValue(DB::connection()->getQueryGrammar()))->toBe('("data"::jsonb)->>\'title\'');
+    } else {
+        expect($key)->toBe('data->title');
+    }
 });
 
 test('deleting the selection skips notifications of another user or account', function () {
